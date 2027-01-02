@@ -205,3 +205,13 @@ return '<section class="card" style="padding:18px 16px">'
 +'<div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:13.5px;line-height:1.5"><b>Dica de medição:</b> Use fita métrica flexível. Para decimais, digite com vírgula ou ponto (ex: 73,5 cm). Não encolha a barriga.</div>'
 +'<button class="btn" style="width:100%;margin-top:14px;padding:15px;font-size:16px" onclick="next3()">Salvar e Calcular Resultados</button>'
 +'<button class="btn sec" style="width:100%;margin-top:8px" onclick="readMeasures();goStep(2)">Voltar</button></section>'};
+
+/* So marcas da taxa de gordura; aba do outro sexo travada. */
+const _viewLimpoBase=viewOnboarding;
+function _silhuetaLimpa(mulher){const ombro=mulher?58:46,quadril=mulher?62:54;return '<svg viewBox="0 0 200 520" role="img" aria-label="Silhueta '+(mulher?'feminina':'masculina')+'" style="display:block;width:100%;height:100%" fill="#E8EEF3" stroke="#94A3B8" stroke-width="2"><circle cx="100" cy="42" r="27"/><rect x="88" y="64" width="24" height="24" rx="8"/><path d="M'+ombro+',92 Q100,78 '+(200-ombro)+',92 L'+(100+quadril-18)+',205 Q100,222 '+(100-quadril+18)+',205 Z"/><rect x="'+(ombro-18)+'" y="98" width="19" height="155" rx="9" transform="rotate(7 '+(ombro-8)+' 100)"/><rect x="'+(200-ombro-1)+'" y="98" width="19" height="155" rx="9" transform="rotate(-7 '+(200-ombro+8)+' 100)"/><rect x="68" y="212" width="26" height="255" rx="12"/><rect x="106" y="212" width="26" height="255" rx="12"/><ellipse cx="78" cy="478" rx="18" ry="8"/><ellipse cx="122" cy="478" rx="18" ry="8"/></svg>'}
+viewOnboarding=function(){let h=_viewLimpoBase();if(step!==3)return h;const mulher=D.sex!=='masculino';
+h=h.replace(/<img src="silhueta-gemini\.png"[^>]*>/,_silhuetaLimpa(mulher));
+const outro=mulher?'masculino':'feminino';
+h=h.replace('onclick="trocarSexo(\''+outro+'\')"','disabled aria-disabled="true" title="Sexo escolhido na segunda parte"');
+h=h.replace('cursor:pointer;background:transparent','cursor:not-allowed;opacity:.45;background:transparent');
+return h};
