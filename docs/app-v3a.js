@@ -169,3 +169,12 @@ return h};
 /* Painel embaixo ja aberto e visivel (cintura); pontinho so destaca/troca. */
 const _viewOpenBase=viewOnboarding;
 viewOnboarding=function(){let h=_viewOpenBase();if(step!==3)return h;const i=_medidaInfo.waist;const aberto='<div style="display:flex;align-items:center;gap:8px"><span style="background:#059669;color:#fff;border-radius:99px;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:none">2</span><b style="font-size:16px">Cintura (cm)</b></div><p style="margin:8px 0;font-size:13.5px;line-height:1.45;color:#334155">'+i.h+'</p><label class="lab" for="p-waist">Coloque aqui a medida da cintura</label><input id="p-waist" type="number" inputmode="decimal" step="0.1" placeholder="Ex.: 78" value="'+esc(D.waist||'')+'" oninput="var o=document.getElementById(\'f-waist\');if(o)o.value=this.value"><p style="margin:8px 0 0;font-size:12.5px;color:#475569">Este espaço já fica aberto para colocar a medida. Toque em outro pontinho no manequim para trocar a explicação e a medida.</p>';h=h.replace(/<div id="medida-painel"[^>]*>[\s\S]*?<\/div>/,function(m){return m.replace(/<b>Toque[\s\S]*$/,aberto+'</div>')});return h};
+
+/* So um manequim: feminino ou masculino, nunca os dois. */
+const _viewSexoBase=viewOnboarding;
+viewOnboarding=function(){let h=_viewSexoBase();if(step!==3)return h;const mulher=D.sex==='feminino';
+h=h.replace('position:relative;width:100%;max-width:340px;margin:16px auto 4px','position:relative;width:100%;max-width:300px;margin:16px auto 4px;overflow:hidden;border-radius:16px');
+h=h.replace('display:block;width:100%;height:auto;border-radius:16px','display:block;width:200%;max-width:none;height:auto;border-radius:16px'+(mulher?'':';transform:translateX(-50%)'));
+if(mulher){h=h.replace(/<button type="button" class="ponto-medida"[^>]*left:68%[^>]*>[0-9]<\/button>/g,'');h=h.split('left:37%').join('left:74%')}
+else{h=h.replace(/<button type="button" class="ponto-medida"[^>]*left:37%[^>]*>[0-9]<\/button>/g,'');h=h.split('left:68%').join('left:36%')}
+return h};
