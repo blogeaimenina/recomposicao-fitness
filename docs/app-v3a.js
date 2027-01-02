@@ -57,7 +57,7 @@ function viewOnboarding(){
   +'<label class="lab">Sexo (para as fórmulas)</label>'+[['feminino','Feminino'],['masculino','Masculino']].map(o=>'<label class="opt"><input type="radio" name="sex" value="'+o[0]+'" '+(D.sex===o[0]?'checked':'')+'><span><b>'+o[1]+'</b></span></label>').join('')
   +'<label class="lab">Nível de atividade</label>'+ACT.map(a=>'<label class="opt"><input type="radio" name="act" value="'+a[0]+'" '+(String(D.activity)===String(a[0])?'checked':'')+'><span><b>'+a[1]+' · fator '+String(a[0]).replace('.',',')+'</b><span>'+a[2]+'</span></span></label>').join('')
   +'<div class="grid2" style="margin-top:14px"><button class="btn sec" onclick="goStep(1)">Voltar</button><button class="btn" onclick="next2()">Continuar</button></div></section>'}
- if(step===3){const dots=[['neck','Pescoço',50,17],['waist','Cintura',50,47],['hip','Quadril',50,60]];
+ if(step===3){const dots=[['neck','Pescoço',50,21],['waist','Cintura',50,50],['hip','Quadril',50,62]];
   const how={neck:['Pescoço','Passe a fita logo abaixo do pomo de adão, sem apertar. Anote em centímetros.'],waist:['Cintura','Meça na altura do umbigo, com a barriga relaxada e depois de soltar o ar. Anote em centímetros.'],hip:['Quadril','Meça na parte mais larga do quadril e dos glúteos, com os pés juntos. Anote em centímetros.']};
   const key=measureFocus;
   h+='<section class="card"><h2>Suas medidas</h2><p class="mut">Logo no começo, para calcular sua taxa de gordura. Toque nos pontinhos da silhueta e coloque os centímetros de cada medida.</p>'+errBox()
