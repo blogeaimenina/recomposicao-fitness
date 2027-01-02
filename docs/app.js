@@ -1,5 +1,5 @@
 const VERSION='2.0.0';
-const APK_URL='https://github.com/blogeaimenina/recomposicao-fitness/releases/download/v1.0.0/recomposicao-fitness.apk';
+const APK_URL='https://github.com/blogeaimenina/recomposicao-fitness/releases/download/v2.0.0/recomposicao-fitness.apk';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -9,7 +9,7 @@ const num=(id,def=0)=>{const v=parseFloat(String($(id)?.value||'').replace(',','
 const val=id=>$(id)?.value?.trim()||'';
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 'h'+h.toString(36)}
-const DEF=()=>({account:null,profile:{name:'',kcal:1800,p:130,c:180,f:60,water:2500,weightGoal:'',lactose:true,budget:'economico',measureFreq:7},days:{},measures:[],photos:[],menu:null,shopDone:{},favs:[],cmpMode:'slider'});
+const DEF=()=>({account:null,profile:{name:'',kcal:'',p:'',c:'',f:'',water:'',weightGoal:'',lactose:false,budget:'',measureFreq:7},days:{},measures:[],photos:[],menu:null,shopDone:{},favs:[],cmpMode:'slider'});
 let S=(()=>{try{const raw=localStorage.getItem('rf2');if(raw)return Object.assign(DEF(),JSON.parse(raw));}catch(e){}const d=DEF();try{for(const k of Object.keys(localStorage)){if(k.startsWith('rf')&&k!=='rf2'){const old=JSON.parse(localStorage.getItem(k)||'{}');if(old.profile?.name)d.profile.name=old.profile.name;if(old.name)d.profile.name=old.name;}}}catch(e){}return d})();
 let ui={tab:'inicio',diet:'diario',date:today(),auth:'cadastro',recipeQ:'',cmpA:'',cmpB:'',angle:'frente'};
 function save(){try{localStorage.setItem('rf2',JSON.stringify(S))}catch(e){toast('Espaço cheio: apague fotos antigas ou exporte um backup.');}}
@@ -190,3 +190,59 @@ const _profileView2=profileView;profileView=function(){return _profileView2().re
 const _renderFinal=render;render=function(){_renderFinal();const av=document.querySelector('.avatar');if(av&&S.profile?.photo){av.innerHTML=`<img src="${S.profile.photo}" alt="Perfil" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">`;av.style.padding='0';av.style.overflow='hidden'}};
 render();
 const _evoViewFinal=evoView;evoView=function(){return _evoViewFinal().split('(aba Medidas)').join('(em Planilha)').split('go(\'medidas\')').join("ui.evo='planilha';go('evolucao')")};render();
+
+/* REGRA CRITICA: telas 100% em branco, nada pre-selecionado, exemplos nao sao dados.
+   Cardapio: despensa/planejado/automatico, cadeado da usuaria, proteina total,
+   proibido total, so receitas, diario/semanal ABC, lista de compras WhatsApp. */
+(function(){
+  try{if(!S.account){S.profile={...S.profile,kcal:'',p:'',c:'',f:'',water:'',weightGoal:'',lactose:false,budget:'',measureFreq:'',restrictions:{},excluded:[]};S.menu=null;S.menuABC=null;S.menuChoice={};S.menuWeek=null;}}catch(e){}
+  window.menuOptions=function(meal,onlyRecipes,pantry){
+    let opts=[];
+    if(!onlyRecipes)opts=opts.concat((MENU_POOL[meal]||[]).map(o=>({...o})));
+    opts=opts.concat(RECIPES.filter(r=>r.tags.includes(meal)).map(r=>({n:r.t,kcal:r.kcal,p:r.p,cost:2,items:r.ing||[],recipe:r.id})));
+    opts=opts.filter(o=>!excludedHit(o.n+' '+(o.items||[]).join(' '))&&!restrictionHit(o.n+' '+(o.items||[]).join(' ')));
+    if(pantry&&pantry.length){opts=opts.map(o=>({o,s:(o.items||[]).filter(i=>pantry.some(x=>norm(i).includes(norm(x))||norm(x).includes(norm(i)))).length})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).map(x=>x.o);}
+    return opts;
+  };
+  function totalsMenu(m){return Object.values(m||{}).reduce((a,o)=>o?{kcal:a.kcal+(o.kcal||0),p:a.p+(o.p||0)}:a,{kcal:0,p:0});}
+  window.menuTotals=totalsMenu;
+  function shopItems(menus){const s=new Set();menus.forEach(m=>Object.values(m||{}).forEach(o=>(o.items||[]).forEach(i=>{if(!excludedHit(i)&&!restrictionHit(i))s.add(i)})));return [...s];}
+  window.whatsShop=function(){const items=shopItems([S.menu,...(S.menuWeek||[])]);if(!items.length)return toast('Nenhum item ainda: escolha seu cardápio primeiro.');const txt='🛒 Lista de compras — Recomposição Fitness\n'+items.map(i=>'• '+i).join('\n');window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');};
+  window.genABC=function(mode){
+    const only=$('menuOnlyRecipes')?.checked;
+    const pantry=mode==='despensa'?(S.pantry||[]):[];
+    if(mode==='despensa'&&!pantry.length)return toast('Escreva o que você tem na despensa.');
+    S.menuMode=mode;S.menuABC={};S.menuChoice={};const empty=[];
+    MEALS.forEach(([k])=>{const opts=menuOptions(k,only,pantry);S.menuABC[k]=opts.slice(0,3);if(!opts.length)empty.push(k);});
+    save();render();
+    toast(empty.length?'Sem opção permitida para: '+empty.join(', ')+' (proibidos/restrições respeitados).':'Escolha A, B ou C em cada refeição — nada foi escolhido por você.');
+  };
+  window.chooseABC=function(meal,i){S.menuChoice=S.menuChoice||{};S.menuChoice[meal]=S.menuABC[meal][i];save();render();};
+  window.confirmABC=function(){const c=S.menuChoice||{};if(!Object.keys(c).length)return toast('Escolha pelo menos uma opção A/B/C.');const locked={};MEALS.forEach(([k])=>{if(S.menu&&S.menu[k]&&S.menu[k].pinned)locked[k]=S.menu[k]});S.menu={...c,...locked};save();render();toast('Cardápio salvo com as suas escolhas. 🔒 cadeado mantido.');};
+  window.genWeek=function(){const only=$('menuOnlyRecipes')?.checked;const pantry=S.menuMode==='despensa'?(S.pantry||[]):[];S.menuWeek=[];for(let d=0;d<7;d++){const m={};MEALS.forEach(([k],idx)=>{const opts=menuOptions(k,only,pantry);if(opts.length)m[k]=opts[(d+idx)%opts.length]});S.menuWeek.push(m);}save();render();toast('Semana gerada só com itens permitidos. Confira tudo antes de usar.');};
+  window.savePlanned=function(){const m={};MEALS.forEach(([k])=>{const v=$('plan_'+k)?.value;if(v){const o=menuOptions(k,false,[]).find(x=>x.n===v);if(o)m[k]=o;}});if(!Object.keys(m).length)return toast('Escolha suas refeições — está tudo em branco.');S.menu=m;S.menuMode='planejado';save();render();toast('Cardápio planejado por você, salvo.');};
+  const origMenuView=menuView;
+  menuView=function(){
+    const h=origMenuView();
+    const t=totalsMenu(S.menu);const goalP=S.profile.p?(' de '+S.profile.p+'g'):'';
+    const abc=S.menuABC?MEALS.map(([k,label,icon])=>'<div class="card"><b>'+icon+' '+label+'</b>'+((S.menuABC[k]||[]).map((o,i)=>'<label class="row" style="gap:8px"><input type="radio" name="abc_'+k+'" '+((S.menuChoice&&S.menuChoice[k]&&S.menuChoice[k].n===o.n)?'checked':'')+' onchange="chooseABC(\''+k+'\','+i+')"><span><b>'+'ABC'[i]+'</b> '+esc(o.n)+' <span class="small">'+o.kcal+' kcal · '+o.p+'g proteína</span></span></label>').join('')||'<p class="small">Nenhuma opção permitida (proibidos/restrições).</p>')+'</div>').join('')+'<button class="btn" onclick="confirmABC()">Salvar minhas escolhas A/B/C</button>':'';
+    const planned=MEALS.map(([k,label,icon])=>'<label class="small">'+icon+' '+label+'</label><select id="plan_'+k+'"><option value="">— em branco, você escolhe —</option>'+menuOptions(k,false,[]).map(o=>'<option value="'+esc(o.n)+'">'+esc(o.n)+' ('+o.p+'g proteína)</option>').join('')+'</select>').join('');
+    const week=(S.menuWeek||[]).map((m,i)=>{const tt=totalsMenu(m);return '<div class="card"><b>Dia '+(i+1)+'</b> <span class="small">'+tt.kcal+' kcal · proteína total '+tt.p+'g</span>'+MEALS.map(([k,label])=>m[k]?'<div class="small">'+label+': '+esc(m[k].n)+'</div>':'').join('')+'</div>';}).join('');
+    const extra='<div class="card"><h3>🍽️ Seu cardápio, suas escolhas</h3>'
+      +'<p class="small">Nada vem pré-selecionado. Exemplos são só exemplos, não são seus dados. Alimentos proibidos e restrições são excluídos de tudo.</p>'
+      +'<label class="row" style="gap:8px"><input type="checkbox" id="menuOnlyRecipes"> Só receitas</label>'
+      +'<h4>🧺 Despensa</h4><textarea id="pantryInput" placeholder="Escreva o que você tem em casa, separado por vírgula"></textarea>'
+      +'<button class="btn ghost" onclick="S.pantry=val(\'pantryInput\').split(/[,\\n]/).map(x=>x.trim()).filter(Boolean);genABC(\'despensa\')">Usar minha despensa (opções A/B/C)</button>'
+      +'<h4>📝 Planejado por mim</h4>'+planned+'<button class="btn ghost" onclick="savePlanned()">Salvar meu planejado</button>'
+      +'<h4>✨ Automático</h4><button class="btn ghost" onclick="genABC(\'automatico\')">Gerar opções A/B/C do dia</button>'
+      +'<button class="btn ghost" onclick="genWeek()">Gerar semana (7 dias)</button>'
+      +abc
+      +'<p><b>Proteína total do cardápio escolhido: '+t.p+'g'+goalP+'</b> · '+t.kcal+' kcal</p>'
+      +'<p class="small">🔒 Cadeado: trave uma refeição do cardápio e ela não muda ao gerar de novo.</p>'
+      +'<button class="btn" onclick="whatsShop()">🛒 Enviar lista de compras no WhatsApp</button></div>'+week;
+    return extra+h;
+  };
+  ['homeView','diaryView'].forEach(n=>{const o=window[n];if(o)window[n]=function(){return o().replaceAll('de  kcal','meta em branco (defina no Perfil)').replaceAll('de  ml','meta em branco (defina no Perfil)');};});
+  const origRender=render;
+  render=function(){origRender();['pfBudget','pfMeasureFreq'].forEach(id=>{const el=$(id);if(!el)return;if(!el.querySelector('option[value=""]')){const o=document.createElement('option');o.value='';o.textContent='— em branco, você escolhe —';el.prepend(o);}if((id==='pfBudget'&&!S.profile.budget)||(id==='pfMeasureFreq'&&!S.profile.measureFreq))el.value='';});};
+})();
