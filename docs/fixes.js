@@ -153,3 +153,6 @@ var _delPhoto=fxDelPhoto;fxDelPhoto=function(i){_delPhoto(i);try{localStorage.se
 var _silFx=fxSilhouette;
 fxSilhouette=function(){return '<img class="fx-sil-img" src="silhueta-gemini.png" alt="Modelos de Medidas Corporais - Feminino e Masculino" onerror="this.outerHTML=window._silFallback()">'};
 window._silFallback=function(){return _silFx()};
+
+/* Mesma imagem do Gemini: metade feminina ou masculina conforme sexo */
+fxSilhouette=function(){var male=S.profile&&S.profile.sex==='M';return '<div style="width:260px;max-width:80vw;overflow:hidden;border:1px solid #E2E8F0;border-radius:20px;background:#fff"><img src="silhueta-gemini.png" alt="Silhueta '+(male?'masculina':'feminina')+' de medidas corporais" style="width:200%;max-width:none;display:block;transform:translateX('+(male?'-50%':'0')+')" onerror="this.parentNode.outerHTML=window._silFallback()"></div>'};
