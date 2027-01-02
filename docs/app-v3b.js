@@ -4,7 +4,7 @@ let showAdd=false, menuSeed=0;
 function diaryDay(){const d=today();if(!S.diary[d])S.diary[d]={water:0,meals:{cafe:[],almoco:[],lanche:[],jantar:[]}};return S.diary[d]}
 function totals(items){return items.reduce((a,i)=>({kcal:a.kcal+i.kcal,prot:a.prot+i.prot,carb:a.carb+i.carb,fat:a.fat+i.fat}),{kcal:0,prot:0,carb:0,fat:0})}
 function macroBar(label,val,goal,unit){const p=Math.min(100,goal?val/goal*100:0);return '<div style="margin:10px 0"><div class="row"><span class="grow small"><b style="color:var(--ink)">'+label+'</b></span><span class="small">'+r0(val)+' / '+r0(goal)+' '+unit+'</span></div><div class="bar"><i style="width:'+p+'%"></i></div></div>'}
-function viewDiario(){const p=S.profile,c=calc(p,p.goal,p.delta),d=diaryDay();
+function viewDiario(){const p=S.profile,c=calc(p,p.goal,p.delta,p.protChoice),d=diaryDay();
  const all=MEALS.flatMap(m=>d.meals[m[0]]||[]),t=totals(all),pct=Math.min(1,c.kcal?t.kcal/c.kcal:0),circ=2*Math.PI*64;
  const wpct=Math.min(100,c.water?d.water/c.water*100:0);
  let h=header('Olá, '+S.user.name.split(' ')[0]+' · '+GOALS[p.goal][0]);
@@ -38,7 +38,7 @@ function delFood(meal,ix){diaryDay().meals[meal].splice(ix,1);save();render()}
 /* ---------- Cardápio ---------- */
 function chipList(kind,names){return '<div class="chips">'+names.map(n=>'<label class="chip"><input type="checkbox" '+(S.plan[kind].includes(n)?'checked':'')+' onchange="togglePlan(\''+kind+'\',\''+n.replace(/'/g,"\\'")+'\',this.checked)">'+esc(n)+'</label>').join('')+'</div>'}
 function togglePlan(kind,name,on){const a=S.plan[kind];S.plan[kind]=on?[...new Set([...a,name])]:a.filter(x=>x!==name);save();render()}
-function viewCardapio(){const p=S.profile,c=calc(p,p.goal,p.delta);
+function viewCardapio(){const p=S.profile,c=calc(p,p.goal,p.delta,p.protChoice);
  const visible=FOODS.filter(f=>allowed(f,S.plan.restrictions)).map(f=>f[0]);
  let h=header('Cardápio pela sua taxa: '+r0(c.kcal)+' kcal/dia');
  h+='<section class="card"><h2>Planejar cardápio</h2><p class="mut">Tudo começa em branco, nada pré-selecionado. Restrições só valem se você marcar. Depois marque o que você já tem em casa ou o que pode comprar, e gere o cardápio a partir disso.</p>'+errBox()
@@ -58,7 +58,7 @@ function viewCardapio(){const p=S.profile,c=calc(p,p.goal,p.delta);
  return h}
 function suggestCheap(){const base=['Ovo inteiro','Frango (peito)','Arroz branco cozido','Feijão carioca cozido','Aveia','Banana','Batata-doce cozida','Brócolis','Cenoura','Leite integral','Atum em lata','Mandioca cozida'];
  S.plan.buy=base.filter(n=>{const f=foodByName(n);return f&&allowed(f,S.plan.restrictions)});err='';save();render()}
-function genMenu(mode,keep){const p=S.profile,c=calc(p,p.goal,p.delta);
+function genMenu(mode,keep){const p=S.profile,c=calc(p,p.goal,p.delta,p.protChoice);
  let names=mode==='have'?S.plan.have:mode==='buy'?S.plan.buy:[...new Set([...S.plan.have,...S.plan.buy])];
  const pool=names.map(foodByName).filter(f=>f&&allowed(f,S.plan.restrictions));
  const byCat=cat=>pool.filter(f=>f[1]===cat);
