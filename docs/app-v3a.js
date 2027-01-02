@@ -35,6 +35,8 @@ function calc(p,goal,delta,protChoice){const w=+p.weight,h=+p.height,age=p.age??
  if(bf!==null&&(bf<2||bf>70))bf=null;
  return{age,bmr,get,kcal,prot,fat,carb,water:35*w,bf,delta:cfg[0],protPerKg:cfg[1]}}
 
+setInterval(()=>{const sec=[...document.querySelectorAll('section')].find(s=>s.querySelector('h2')&&s.querySelector('h2').textContent.trim()==='Todas as Medidas');if(!sec)return;const P=[[50,15],[58,21],[50,29],[34,35],[66,35],[67,47],[50,43],[50,50],[57,56],[55,67],[55,83]];sec.querySelectorAll('[data-ponto]').forEach(p=>{const q=P[+p.dataset.ponto];if(q){p.style.left=q[0]+'%';p.style.top=q[1]+'%'}})},400);
+
 setInterval(()=>{if(innerWidth>560)return;const im=[...document.querySelectorAll('section')].find(s=>s.querySelector('h2')&&s.querySelector('h2').textContent.trim()==='Todas as Medidas')?.querySelector('img');if(!im||im.dataset.celular)return;im.dataset.celular='1';im.style.width='430px';im.style.left='-125px';im.style.top='-185px';if(im.parentElement)im.parentElement.style.height='300px'},400);
 
 /* Todas as Medidas igual foto: sexo travado, pontos com explicacao, bracos D/E separados */
