@@ -270,7 +270,7 @@ h=h.replace('height:21%','height:17%');h=h.replace('top:21%;width:36%;height:52%
 h=h.split('top:38%').join('top:28%');h=h.split('top:63%').join('top:45%');h=h.split('top:70%').join('top:51%');
 return h};
 
-setInterval(()=>{document.querySelectorAll('[data-ponto]').forEach(p=>{p.style.boxShadow='none';if(p.dataset.ponto==='8')p.style.display='none'})},300);
+setInterval(()=>{document.querySelectorAll('[data-ponto]').forEach(p=>{p.style.boxShadow='none';if(p.dataset.ponto==='7')p.style.display='none'})},300);
 
 
 setInterval(()=>{document.querySelectorAll('[data-ponto]').forEach(p=>{p.style.boxShadow='none';if(p.dataset.ponto==='7')p.style.display='none';if(p.dataset.ponto==='8'){p.style.display='block';p.style.left='64%';p.style.top='55%'}})},250);
