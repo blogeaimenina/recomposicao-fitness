@@ -143,3 +143,13 @@ const campos=D.sex==='feminino'?['neck','waist','hip']:['neck','waist'];
 const nomes={neck:'o pescoço',waist:'a cintura',hip:'o quadril'};
 for(const k of campos)if(!(+D[k]>=15&&+D[k]<=250))return fail('Preencha '+nomes[k]+' em centímetros para calcular a taxa de gordura corporal.');
 goStep(4)};
+
+/* Versao alternativa: cardzinho ao lado do manequim + campos embaixo. */
+const _viewAltBase=viewOnboarding;
+function _miniCard(k,n,label,help,unit){return '<div style="border:1px solid #BBF7D0;background:#F0FDF4;border-radius:12px;padding:8px"><label for="m-'+k+'" style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800"><span style="background:#059669;color:#fff;border-radius:99px;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:none">'+n+'</span>'+label+'</label><input id="m-'+k+'" type="number" inputmode="decimal" step="0.1" value="'+esc(D[k]||'')+'" oninput="var o=document.getElementById(\'f-'+k+'\');if(o)o.value=this.value" style="margin-top:6px;padding:8px;font-size:15px"><p style="margin:5px 0 0;font-size:11px;line-height:1.35;color:#475569">'+help+' ('+unit+')</p></div>'}
+viewOnboarding=function(){let h=_viewAltBase();if(step!==3)return h;const mulher=D.sex==='feminino';
+let cards=_miniCard('weight','P','Peso','Pela manhã, antes de comer','kg')+_miniCard('height','A','Altura','Descalça, na parede; 1,65 m = 165','cm')+_miniCard('neck','1','Pescoço','Logo abaixo do pomo de adão, parte mais fina','cm')+_miniCard('waist','2','Cintura',mulher?'Parte mais fina, entre costelas e umbigo':'Na altura do umbigo','cm');
+if(mulher)cards+=_miniCard('hip','3','Quadril','Parte mais larga do quadril/bumbum, fita reta mais embaixo','cm');
+h=h.replace(/<img [^>]*>/,function(img){return '<div style="display:flex;gap:10px;align-items:stretch;margin-top:14px"><div style="width:52%;flex:none">'+img.replace(/style="[^"]*"/,'style="display:block;width:100%;height:100%;object-fit:cover;border-radius:16px"')+'</div><div style="flex:1;display:flex;flex-direction:column;gap:8px;justify-content:space-between">'+cards+'</div></div>'});
+['weight','height','neck','waist','hip'].forEach(k=>{h=h.replace('id="f-'+k+'"','id="f-'+k+'" oninput="var o=document.getElementById(\'m-'+k+'\');if(o)o.value=this.value"')});
+return h};
