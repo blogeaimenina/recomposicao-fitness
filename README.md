@@ -1,42 +1,28 @@
-# 🥗 Recomposição Fitness
+# 🌿 Recomposição Fitness
 
-App **100% grátis** de recomposição corporal, bonitinho e organizado, com 5 abas: **Início · Dieta · + · Medidas · Fotos**.
+App **gratuito** de recomposição corporal, branco/verde, com as abas do PDF:
+
+**📓 Diário · 🧠 Cardápio · 📈 Evolução · 🏋️ Treino · 👤 Perfil**
 
 ## 📱 Usar agora
 
-- **Android (APK normal, instalar direto):** https://github.com/blogeaimenina/recomposicao-fitness/releases/latest — baixe `recomposicao-fitness-v1.0.0.apk`, abra o arquivo e permita instalar. Compartilhe esse link com quem quiser.
-- **iPhone / navegador (mesmo app):** https://blogeaimenina.github.io/recomposicao-fitness/ — no Safari, toque em Compartilhar → Adicionar à Tela de Início.
-
-O APK abre o mesmo app web, então **atualizar dentro do app** (Início → Atualizar o app agora) já traz a versão nova; quando houver APK novo, o app avisa e abre o download.
+- **Android (APK direto, mesmo link de sempre):** https://github.com/blogeaimenina/recomposicao-fitness/releases/download/v1.0.0/recomposicao-fitness.apk
+- **Web (mesmo app):** https://blogeaimenina.github.io/recomposicao-fitness/
 
 ## ✨ O que tem
 
-- Conta com e-mail: cada pessoa vê só os próprios dados.
-- Onboarding: sexo, idade, altura, peso, atividade, objetivo e restrições (sem lactose, sem glúten, vegetariano, vegano, sem ovo, sem amendoim, sem peixe...).
-- Meta automática de calorias/macros (ex.: 1.800 kcal) e água.
-- % de gordura pelo método da Marinha, medidas com silhueta, histórico e gráficos.
-- Fotos antes/depois com slider de comparação.
-- Diário de refeições e água, minhas receitas com cálculo por porção.
-- 10 receitas iniciais, adaptáveis sem lactose.
-- Gerador de cardápio pela despensa e orçamento (econômico), com trocar/travar refeições e lista de mercado.
+- **Diário (inicial):** Olá, anel de calorias, macros, água em jarra/copos, check-in do dia e refeições (café, almoço, lanche, jantar).
+- **Cardápio:** cardápio inteligente com itens **fixados 📌**, trocar refeição e lista de compras; **Receitas com foto em cada uma**, adaptadas a todas as restrições marcadas.
+- **Restrições só se você marcar:** sem lactose, sem glúten, sem açúcar, sem ovo, sem amendoim/nozes, sem soja, sem carne, sem peixe — nada vem ativado por padrão.
+- **Alimentos proibidos por gosto:** lista editável com qualquer alimento (ex.: leite puro, peixe); o gerador, as receitas e a busca respeitam.
+- **Evolução:** sub-abas **Gráficos / Planilha / 🔒 Fotos** — gráficos de peso, cintura e calorias; planilha de medidas com silhueta e frequência; fotos frente/lado/costas com cadeado (senha da conta), slider antes/depois, lado a lado, modo fantasma e opção de borrar o rosto.
+- **Treino:** várias atividades no mesmo dia — manhã, tarde e noite — com exercícios, séries e repetições.
+- **Perfil com foto**, conta por e-mail, metas, backup exportar/importar e botão de verificar atualização (o app avisa no topo quando sai versão nova).
 
-## ☁️ Nuvem (Firebase gratuito) — status honesto
+## ☁️ Nuvem honesta
 
-**Ainda NÃO configurada neste repositório** (não há credenciais do Firebase aqui). Sem configurar, os dados ficam no aparelho, separados por e-mail, e o app mostra esse aviso na tela.
+Hoje a conta é **local**: e-mail, senha, foto e dados ficam **só no seu aparelho**. Ainda **não há sincronização em nuvem** entre celular e computador. Para trocar de aparelho, exporte o backup no Perfil e importe no outro. Quando a nuvem existir, o app vai avisar.
 
-Para sincronizar de verdade entre Android, iPhone e navegador, grátis:
+## 🔄 Atualizações
 
-1. Crie um projeto em https://console.firebase.google.com (plano Spark, gratuito).
-2. Ative **Authentication → E-mail/senha** e **Firestore Database**.
-3. Registre um app **Web** e copie o objeto de configuração.
-4. No app, abra **Configurar Firebase gratuito**, cole a configuração em JSON e salve. Entre de novo com e-mail e senha: os dados passam a sincronizar na nuvem, separados por conta.
-
-Regras sugeridas do Firestore: cada pessoa só acessa o próprio documento em `usuarios/{uid}` (permitir leitura/escrita apenas quando `request.auth.uid == uid`).
-
-## 🛠️ Desenvolvimento
-
-- Web: `docs/` (GitHub Pages).
-- Android: projeto Gradle em `app/` (WebView do mesmo app, com envio de fotos).
-- APK: gerado automaticamente pelo GitHub Actions e publicado em Releases.
-
-Versão atual: **1.0.0** · Nada pago, sem assinatura.
+Web e APK são o mesmo app. Novas versões são publicadas **por cima do mesmo link do APK** e o app mostra um aviso de atualização.
