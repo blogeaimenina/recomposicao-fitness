@@ -113,3 +113,33 @@ async function finishOnboarding(plan){if(!D.goal)return fail('Escolha um objetiv
  S.history=[{date:today(),weight:+D.weight,waist:+D.waist,hip:+D.hip,neck:+D.neck}];
  S.plan={restrictions:[],have:[],buy:[],menu:[],shopping:{}};S.done=true;save();sessionStorage.setItem('rf_unlocked','1');
  tab=plan?'cardapio':'diario';err='';render();window.scrollTo(0,0)}
+
+/* Terceira parte (web): medidas necessarias para as taxas, sem emoji. */
+const _viewOnboardingBase=viewOnboarding;
+function _semEmoji(s){return String(s).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu,'')}
+function _campoMedida(k,label,help,ph){return '<div style="margin-top:14px"><label class="lab" for="f-'+k+'">'+label+'</label><input id="f-'+k+'" type="number" inputmode="decimal" step="0.1" placeholder="'+ph+'" value="'+esc(D[k]||'')+'"><p class="small" style="margin:6px 2px 0">'+help+'</p></div>'}
+viewOnboarding=function(){
+if(step!==3)return _semEmoji(_viewOnboardingBase()).replace('Escolher meu objetivo','Continuar para o objetivo');
+const mulher=D.sex==='feminino';
+const aviso=mulher?'Para calcular suas taxas, precisamos das suas medidas. A taxa de gordura corporal da mulher usa pescoço, cintura e quadril, junto com peso e altura. Preencha todos os campos abaixo.':'Para calcular suas taxas, precisamos das suas medidas. A taxa de gordura corporal do homem usa pescoço e cintura, junto com peso e altura. Preencha todos os campos abaixo.';
+let h='<section class="card"><h2>Suas medidas</h2><p class="mut">Passo 3 de 5</p>'+errBox()
++'<div class="ok" role="alert" style="margin-top:12px"><b>Aviso:</b> '+aviso+' Sem essas medidas, as taxas da próxima tela não podem ser calculadas.</div>'
++'<img src="media-generation-desenho-limpo-de-manequins-fem-0-742e48dc-3be6-4d9c-8a22-aeb1ff188643.webp" alt="Manequim limpo, sem roupa, para mostrar onde medir pescoço, cintura'+(mulher?' e quadril':'')+'" style="display:block;width:100%;max-width:340px;height:auto;margin:16px auto 4px;border-radius:16px">'
++'<p class="small" style="text-align:center">Use o manequim como guia dos pontos de medida. Meça com fita métrica sobre a pele, com a fita reta e encostada no corpo, sem apertar e sem prender a respiração.</p>'
++'<div class="grid2">'
++_campoMedida('weight','Peso (kg)','Pese-se de preferência pela manhã, depois de ir ao banheiro e antes de comer. Exemplo: 65.','Ex.: 65')
++_campoMedida('height','Altura (cm)','Meça descalça ou descalço, encostado na parede, olhando para a frente. Quem tem 1,65 m preenche 165.','Ex.: 165')
++'</div>'
++_campoMedida('neck','Pescoço (cm)','Onde: ao redor do pescoço, logo abaixo do pomo de adão, na parte mais fina. Como: cabeça reta, ombros relaxados e fita reta, sem apertar.','Ex.: 34')
++_campoMedida('waist','Cintura (cm)',mulher?'Onde: na parte mais fina da cintura, entre as costelas e o umbigo. Como: fita reta ao redor do corpo, depois de soltar o ar normalmente, sem encolher a barriga.':'Onde: na altura do umbigo. Como: fita reta ao redor do corpo, depois de soltar o ar normalmente, sem encolher a barriga.','Ex.: 78');
+if(mulher)h+=_campoMedida('hip','Quadril (cm)','Onde: na parte mais larga do quadril e do bumbum. Como: pés juntos e fita reta e horizontal ao redor dessa parte mais larga, sem apertar.','Ex.: 98');
+h+='<div class="grid2" style="margin-top:18px"><button class="btn sec" onclick="readMeasures();goStep(2)">Voltar</button><button class="btn" onclick="next3()">Ver minhas taxas</button></div></section>';
+return _semEmoji(h)};
+readMeasures=function(){['weight','height','neck','waist','hip'].forEach(k=>{const el=$('#f-'+k);if(el)D[k]=el.value});if(D.sex!=='feminino')D.hip=''};
+next3=function(){readMeasures();const w=+D.weight,h=+D.height;
+if(!(w>=30&&w<=350))return fail('Informe seu peso em quilos. Exemplo: 65.');
+if(!(h>=100&&h<=230))return fail('Informe sua altura em centímetros. Exemplo: quem tem 1,65 m preenche 165.');
+const campos=D.sex==='feminino'?['neck','waist','hip']:['neck','waist'];
+const nomes={neck:'o pescoço',waist:'a cintura',hip:'o quadril'};
+for(const k of campos)if(!(+D[k]>=15&&+D[k]<=250))return fail('Preencha '+nomes[k]+' em centímetros para calcular a taxa de gordura corporal.');
+goStep(4)};
