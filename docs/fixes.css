@@ -33,3 +33,43 @@ h1{letter-spacing:-.02em}.small,.muted{color:var(--mut)}
 .linkbtn{background:none!important;border:0!important;color:var(--green-d)!important;box-shadow:none!important;text-decoration:underline;font-weight:700;cursor:pointer}
 .ringbtn{background:none!important;border:0!important;box-shadow:none!important;cursor:pointer;padding:0}
 .calcbox{background:#ECFDF5;border:1px solid #A7F3D0;border-radius:14px;padding:12px;margin-top:10px;font-weight:600}
+
+/* Design final Gemini v4: esmeralda, cards 20px, sem emoji */
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.fx-ringcard{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.fx-ring{position:relative;width:170px;height:170px;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer;padding:0}
+.fx-ring svg{width:170px;height:170px;transform:rotate(-90deg)}
+.fx-ring-bg{fill:none;stroke:#E2E8F0;stroke-width:13}
+.fx-ring-fg{fill:none;stroke:#059669;stroke-width:13;stroke-linecap:round;transition:stroke-dashoffset .5s}
+.fx-ring-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0F172A}
+.fx-ring-c b{font-size:36px;line-height:1}
+.fx-ring-c small{color:#64748B;font-size:12px;margin-top:3px}
+.fx-macro{margin:10px 0}.fx-macro .bar{height:9px;border-radius:99px;overflow:hidden}.fx-macro .bar i{display:block;height:100%;border-radius:99px}
+.fx-watercard{display:flex;gap:18px;align-items:center}.fx-bottle{width:54px;height:100px;flex:none}
+.fx-item{padding:9px 0;border-bottom:1px solid #F1F5F9;gap:10px}
+.fx-food{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #F1F5F9}.fx-foodlist{max-height:320px;overflow:auto}
+.fx-tabs{display:flex;background:#ECFDF5;border-radius:999px;padding:4px;margin:14px 0}
+.fx-tabs button{flex:1;border:0!important;background:transparent!important;color:#047857!important;box-shadow:none!important;border-radius:999px;padding:11px;font-weight:700;cursor:pointer}
+.fx-tabs button.on{background:#059669!important;color:#fff!important}
+.fx-measure{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.fx-sil{width:220px;max-width:70vw;background:linear-gradient(180deg,#F8FAFC,#ECFDF5);border:1px solid #E2E8F0;border-radius:20px}
+.fx-body{fill:#F1F5F9;stroke:#94A3B8;stroke-width:1.6;stroke-linejoin:round}
+.fx-hair{fill:#CBD5E1;stroke:#94A3B8;stroke-width:1.4;stroke-linejoin:round}
+.fx-pt{cursor:pointer}.fx-pt line{stroke:#A7F3D0;stroke-width:1.2;stroke-dasharray:4 4}
+.fx-pt circle{fill:#059669;stroke:#fff;stroke-width:2}
+.fx-pt text{fill:#fff;font-size:10px;font-weight:800;text-anchor:middle;pointer-events:none}
+.fx-pt.on circle{fill:#047857;stroke:#A7F3D0;stroke-width:3}
+.fx-recipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.fx-recipe{cursor:pointer;padding:0;overflow:hidden}.fx-recipe img{width:100%;height:150px;object-fit:cover;display:block;background:#ECFDF5}
+.fx-recipe h3,.fx-recipe p{margin:10px 14px}.fx-recipe-img{width:100%;height:220px;object-fit:cover;border-radius:16px}
+.fx-shop{padding:10px 0;border-bottom:1px solid #F1F5F9;gap:10px;cursor:pointer}
+.fx-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0}
+.fx-day{border:1.5px solid #E2E8F0;background:#fff!important;color:#64748B!important;border-radius:16px;padding:10px 2px;box-shadow:none!important;cursor:pointer;text-transform:uppercase;font-size:11px}
+.fx-day b{display:block;font-size:17px;color:#0F172A}.fx-day.on{background:#059669!important;color:#fff!important}.fx-day.on b{color:#fff}.fx-day.done{border-color:#059669}
+.fx-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+.fx-stats div{background:#ECFDF5;border:1px solid #A7F3D0;border-radius:16px;padding:14px}.fx-stats span{display:block;color:#64748B;font-size:12px}.fx-stats b{font-size:19px}
+.fx-wweek{display:flex;gap:10px;align-items:flex-end;margin:16px 0}.fx-wday{flex:1;text-align:center;font-size:12px;color:#64748B}
+.fx-wbar{height:120px;background:#E0F2FE;border-radius:12px;display:flex;align-items:flex-end;overflow:hidden}.fx-wbar i{display:block;width:100%;background:#38BDF8}
+.fx-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}.fx-photo{margin:0}.fx-photo img{width:100%;height:240px;object-fit:cover;border-radius:14px}
+.fx-lock{text-align:left}
+@media(max-width:560px){.fx-ringcard{justify-content:center}.fx-measure{justify-content:center}}
