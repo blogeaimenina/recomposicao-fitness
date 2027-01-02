@@ -112,3 +112,9 @@ render();
 
 if(typeof FXRECIPES!=='undefined'&&FXRECIPES[3])FXRECIPES[3].img='https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=70';
 render();
+
+/* v5.2: cardapio resiliente a dados antigos */
+var _cardapioFx=cardapioView;
+cardapioView=function(){try{return _cardapioFx()}catch(e){try{delete S.menuFx;save();return _cardapioFx()}catch(e2){return '<h1>Cardápio</h1><section class="card"><p>Não foi possível montar o cardápio agora.</p><button class="btn" onclick="fxGenMenu()">Gerar cardápio do dia</button></section>'}}};
+var _genFx=fxGenMenu;
+fxGenMenu=function(){try{_genFx()}catch(e){toast('Erro ao gerar: '+(e&&e.message?e.message:e))}};
