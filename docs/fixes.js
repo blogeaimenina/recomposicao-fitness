@@ -54,3 +54,4 @@ render();
 function fmtDate(d){return fmtD(d)}
 var _renderFx2=render;render=function(){S.measures.forEach(function(m){if(m.weight&&!m.peso)m.peso=m.weight;if(m.date&&!m.data)m.data=m.date});_renderFx2();document.querySelectorAll('#app *').forEach(function(el){if(el.children.length===0&&el.textContent.indexOf('Recomposição')>=0&&el.textContent.length<40)el.innerHTML=fxIcon('folha')+' Recomposição Fitness'})};
 render();
+var _renderFx3=render;render=function(){_renderFx3();document.querySelectorAll('#app div,#app span,#app a').forEach(function(el){if(el.textContent.trim().length<40&&el.textContent.indexOf('Recomposição Fitness')>=0&&el.querySelectorAll('button').length===0)el.innerHTML=fxIcon('folha')+' Recomposição Fitness'})};render();
