@@ -124,7 +124,7 @@ const mulher=D.sex==='feminino';
 const aviso=mulher?'Para calcular suas taxas, precisamos das suas medidas. A taxa de gordura corporal da mulher usa pescoço, cintura e quadril, junto com peso e altura. Preencha todos os campos abaixo.':'Para calcular suas taxas, precisamos das suas medidas. A taxa de gordura corporal do homem usa pescoço e cintura, junto com peso e altura. Preencha todos os campos abaixo.';
 let h='<section class="card"><h2>Suas medidas</h2><p class="mut">Passo 3 de 5</p>'+errBox()
 +'<div class="ok" role="alert" style="margin-top:12px"><b>Aviso:</b> '+aviso+' Sem essas medidas, as taxas da próxima tela não podem ser calculadas.</div>'
-+'<img src="media-generation-desenho-limpo-de-manequins-fem-0-742e48dc-3be6-4d9c-8a22-aeb1ff188643.webp" alt="Manequim limpo, sem roupa, para mostrar onde medir pescoço, cintura'+(mulher?' e quadril':'')+'" style="display:block;width:100%;max-width:340px;height:auto;margin:16px auto 4px;border-radius:16px">'
++'<img src="media-generation-manequins-feminino-e-masculino-0-5e0df74d-8058-4b32-8c01-bf7a169189ee.webp" alt="Manequim limpo, sem roupa, para mostrar onde medir pescoço, cintura'+(mulher?' e quadril':'')+'" style="display:block;width:100%;max-width:340px;height:auto;margin:16px auto 4px;border-radius:16px">'
 +'<p class="small" style="text-align:center">Use o manequim como guia dos pontos de medida. Meça com fita métrica sobre a pele, com a fita reta e encostada no corpo, sem apertar e sem prender a respiração.</p>'
 +'<div class="grid2">'
 +_campoMedida('weight','Peso (kg)','Pese-se de preferência pela manhã, depois de ir ao banheiro e antes de comer. Exemplo: 65.','Ex.: 65')
