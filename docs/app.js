@@ -323,3 +323,24 @@ const _evoViewFinal=evoView;evoView=function(){return _evoViewFinal().split('(ab
     return origProfileView()+extra;
   };
 })();
+
+/* Perfil: lembretes (em branco ate ela escolher) */
+(function(){
+  const origRender2=render;
+  render=function(){
+    origRender2();
+    try{
+      if(ui.tab==='perfil'&&!$('remAgua')){
+        const r=S.reminders||{};
+        const div=document.createElement('div');
+        div.innerHTML='<div class="card"><h3>⏰ Lembretes</h3><p class="small">Em branco até você escolher os horários.</p>'
+          +'<label>Água</label><input id="remAgua" type="time" value="'+(r.agua||'')+'">'
+          +'<label>Refeição</label><input id="remRefeicao" type="time" value="'+(r.refeicao||'')+'">'
+          +'<label>Treino</label><input id="remTreino" type="time" value="'+(r.treino||'')+'">'
+          +'<label>Medidas</label><input id="remMedidas" type="time" value="'+(r.medidas||'')+'">'
+          +'<button class="btn" onclick="saveReminders()">Salvar lembretes</button></div>';
+        $('app').appendChild(div);
+      }
+    }catch(e){}
+  };
+})();
