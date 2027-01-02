@@ -1,5 +1,5 @@
-const VERSION='2.0.0';
-const APK_URL='https://github.com/blogeaimenina/recomposicao-fitness/releases/download/v2.0.0/recomposicao-fitness.apk';
+const VERSION='2.1.0';
+const APK_URL='https://github.com/blogeaimenina/recomposicao-fitness/releases/download/v2.1.0/recomposicao-fitness-v2.1.0.apk';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
