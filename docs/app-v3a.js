@@ -226,3 +226,11 @@ h=h.split('left:58%;top:16%').join('left:'+x+';top:29%');
 h=h.split('left:58%;top:38%').join('left:'+x+';top:47%');
 h=h.split('left:58%;top:45%').join('left:'+x+';top:54%');
 return h};
+
+/* Sem nomes escritos: cobrir textos da imagem, so pontinhos. */
+const _viewSemNomeBase=viewOnboarding;
+viewOnboarding=function(){let h=_viewSemNomeBase();if(step!==3)return h;
+const patches='<div style="position:absolute;left:0;top:0;width:100%;height:21%;background:#F8FAFC;z-index:1"></div><div style="position:absolute;left:0;top:21%;width:36%;height:52%;background:#F8FAFC;z-index:1"></div><div style="position:absolute;right:0;top:21%;width:18%;height:52%;background:#F8FAFC;z-index:1"></div>';
+h=h.replace(/(<img src="media-generation-manequins[^"]*"[^>]*>)/,'$1'+patches);
+h=h.split('top:29%').join('top:38%');h=h.split('top:47%').join('top:63%');h=h.split('top:54%').join('top:70%');
+return h};
