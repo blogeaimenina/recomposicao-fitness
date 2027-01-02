@@ -50,3 +50,7 @@ document.addEventListener('input',function(e){var t=e.target;if(!t||!/TEXTAREA|I
 var _renderFx=render;
 render=function(){if(S.account&&!S.profile.onboarded&&!S.profile.kcal){document.getElementById('app').innerHTML=onboardingView();return}if(S.account&&S.profile.kcal&&!S.profile.onboarded){S.profile.onboarded=true;save()}_renderFx();document.querySelectorAll('.brand').forEach(function(b){b.innerHTML=fxIcon('folha')+' Recomposição Fitness'})};
 render();
+/* Ajustes de compatibilidade */
+function fmtDate(d){return fmtD(d)}
+var _renderFx2=render;render=function(){S.measures.forEach(function(m){if(m.weight&&!m.peso)m.peso=m.weight;if(m.date&&!m.data)m.data=m.date});_renderFx2();document.querySelectorAll('#app *').forEach(function(el){if(el.children.length===0&&el.textContent.indexOf('Recomposição')>=0&&el.textContent.length<40)el.innerHTML=fxIcon('folha')+' Recomposição Fitness'})};
+render();
