@@ -189,3 +189,4 @@ function removeProfilePhoto(){delete S.profile.photo;save();render()}
 const _profileView2=profileView;profileView=function(){return _profileView2().replace(/<p class="mut" style="margin:6px 0 16px">[^<]*<\/p>/,m=>m+profilePhotoCard())};
 const _renderFinal=render;render=function(){_renderFinal();const av=document.querySelector('.avatar');if(av&&S.profile?.photo){av.innerHTML=`<img src="${S.profile.photo}" alt="Perfil" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block">`;av.style.padding='0';av.style.overflow='hidden'}};
 render();
+const _evoViewFinal=evoView;evoView=function(){return _evoViewFinal().split('(aba Medidas)').join('(em Planilha)').split('go(\'medidas\')').join("ui.evo='planilha';go('evolucao')")};render();
