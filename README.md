@@ -1,28 +1,27 @@
-# 🌿 Recomposição Fitness
+# Recomposição Fitness
 
-App **gratuito** de recomposição corporal, branco/verde, com as abas do PDF:
+App gratuito de recomposição corporal, com as abas **Diário · Cardápio · Evolução · Treino · Perfil**.
 
-**📓 Diário · 🧠 Cardápio · 📈 Evolução · 🏋️ Treino · 👤 Perfil**
+## Usar agora
 
-## 📱 Usar agora
+- **Android APK v3.0.0 (baixe este arquivo):** https://github.com/blogeaimenina/recomposicao-fitness/releases/download/v3.0.0/recomposicao-fitness-v3.0.0.apk
+- **Web:** https://blogeaimenina.github.io/recomposicao-fitness/
 
-- **Android APK v2.1.0 (baixe este arquivo):** https://github.com/blogeaimenina/recomposicao-fitness/releases/download/v2.1.0/recomposicao-fitness-v2.1.0.apk
-- **Web (mesmo app):** https://blogeaimenina.github.io/recomposicao-fitness/
+No Android, permita instalar de fontes desconhecidas quando o sistema pedir.
 
-## ✨ O que tem
+## O que a v3.0.0 faz
 
-- **Diário (inicial):** Olá, anel de calorias, macros, água em jarra/copos, check-in do dia e refeições (café, almoço, lanche, jantar).
-- **Cardápio:** cardápio inteligente com itens **fixados 📌**, trocar refeição e lista de compras; **Receitas com foto em cada uma**, adaptadas a todas as restrições marcadas.
-- **Restrições só se você marcar:** sem lactose, sem glúten, sem açúcar, sem ovo, sem amendoim/nozes, sem soja, sem carne, sem peixe — nada vem ativado por padrão.
-- **Alimentos proibidos por gosto:** lista editável com qualquer alimento (ex.: leite puro, peixe); o gerador, as receitas e a busca respeitam.
-- **Evolução:** sub-abas **Gráficos / Planilha / 🔒 Fotos** — gráficos de peso, cintura e calorias; planilha de medidas com silhueta e frequência; fotos frente/lado/costas com cadeado (senha da conta), slider antes/depois, lado a lado, modo fantasma e opção de borrar o rosto.
-- **Treino:** várias atividades no mesmo dia — manhã, tarde e noite — com exercícios, séries e repetições.
-- **Perfil com foto**, conta por e-mail, metas, backup exportar/importar e botão de verificar atualização (o app avisa no topo quando sai versão nova).
+- Cadastro em branco, nada pré-selecionado: nome, e-mail e senha duas vezes, com o olhinho ao lado da senha.
+- Data de nascimento em seletores giratórios de mês, dia e ano, com idade automática.
+- Medidas logo no começo, com silhueta de pontinhos interativos e card de como medir cada uma.
+- Resultados antes do objetivo: taxa de gordura (US Navy), basal (Mifflin-St Jeor), gasto total, calorias, macros e água (35 ml/kg).
+- Quatro objetivos: recomposição, perder peso, ganhar massa e manter. Sem meta de peso geral; perder e ganhar escolhem déficit ou superávit alcançável.
+- Na recomposição, a proteína é escolha da pessoa: 1,6 ou 1,8 g/kg. Padrão recomendado: 1,8 g/kg com déficit calórico (protege mais o músculo, principalmente com déficit) e 1,6 g/kg sem déficit/manutenção.
+- Cardápio gerado do que a pessoa já tem ou do que pode comprar, com restrições só se forem marcadas, e lista de compras.
+- Diário com anel de calorias clicável, água animada e refeições recolhidas.
+- Evolução com gráficos, planilha de medidas e fotos protegidas por PIN com modo fantasma.
+- Treino semanal com gasto estimado por MET.
 
-## ☁️ Nuvem honesta
+## Dados
 
-Hoje a conta é **local**: e-mail, senha, foto e dados ficam **só no seu aparelho**. Ainda **não há sincronização em nuvem** entre celular e computador. Para trocar de aparelho, exporte o backup no Perfil e importe no outro. Quando a nuvem existir, o app vai avisar.
-
-## 🔄 Atualizações
-
-Web e APK são o mesmo app. Novas versões são publicadas **por cima do mesmo link do APK** e o app mostra um aviso de atualização.
+Nesta versão, a conta e os dados ficam salvos apenas no aparelho (armazenamento local). Não há sincronização em nuvem. No Perfil, dá para exportar uma cópia dos dados em JSON.
