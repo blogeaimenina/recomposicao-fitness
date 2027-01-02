@@ -272,3 +272,6 @@ return h};
 
 setInterval(()=>{document.querySelectorAll('[data-ponto]').forEach(p=>{p.style.boxShadow='none';if(p.dataset.ponto==='8')p.style.display='none'})},300);
 
+
+setInterval(()=>{document.querySelectorAll('[data-ponto]').forEach(p=>{p.style.boxShadow='none';if(p.dataset.ponto==='7')p.style.display='none';if(p.dataset.ponto==='8'){p.style.display='block';p.style.left='64%';p.style.top='55%'}})},250);
+
