@@ -1,0 +1,115 @@
+/* Recomposição Fitness v3.0.0 - parte A: base, cálculos e cadastro */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r0=n=>Math.round(n), r1=n=>Math.round(n*10)/10;
+const today=()=>new Date().toISOString().slice(0,10);
+const KEY='recomposicao_fitness_v3';
+let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||typeof S!=='object')S={};
+S.plan=S.plan||{restrictions:[],have:[],buy:[],menu:[],shopping:{}};
+S.diary=S.diary||{}; S.history=S.history||[]; S.photos=S.photos||[]; S.workouts=S.workouts||[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Espaço local cheio. Apague fotos antigas em Evolução.')}};
+let tab='diario', step=1, err='', measureFocus='cintura', photoUnlocked=false, ghostA='', ghostB='';
+let D={name:'',email:'',pass:'',pass2:'',sex:'',month:'',day:'',year:'',activity:'',weight:'',height:'',neck:'',waist:'',hip:'',goal:'',delta:''};
+const MONTHS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const ACT=[[1.2,'Sedentária','Pouco ou nenhum exercício'],[1.375,'Leve','Exercício leve 1 a 3 dias por semana'],[1.55,'Moderada','Exercício moderado 3 a 5 dias por semana'],[1.725,'Intensa','Exercício intenso 6 a 7 dias por semana']];
+const GOALS={recomposicao:['Recomposição corporal','Perder gordura e ganhar massa ao mesmo tempo','GET − 200 kcal · proteína 2,0 g/kg'],perder:['Perder peso','Déficit calórico com proteína alta para preservar massa','proteína 2,2 g/kg'],ganhar:['Ganhar massa','Superávit calórico para construir massa muscular','proteína 1,8 g/kg'],manter:['Manter o peso','Comer na manutenção, com macros equilibrados','GET · proteína 1,6 g/kg']};
+const RESTR=[['lactose','Sem lactose'],['gluten','Sem glúten'],['vegetariana','Vegetariana'],['vegana','Vegana'],['ovo','Sem ovo'],['amendoim','Sem amendoim']];
+const FOODS=[
+['Frango (peito)','proteina',165,31,0,3.6,'carne'],['Carne moída magra','proteina',180,26,0,8,'carne'],['Ovo inteiro','proteina',143,13,1,10,'ovo'],['Atum em lata','proteina',132,28,0,1,'peixe'],['Sardinha','proteina',208,25,0,11,'peixe'],['Tilápia','proteina',128,26,0,2.7,'peixe'],['Soja cozida','proteina',173,17,10,9,''],['Lentilha cozida','proteina',116,9,20,0.4,''],['Grão-de-bico cozido','proteina',164,9,27,2.6,''],['Tofu','proteina',76,8,2,4.8,''],
+['Arroz branco cozido','carboidrato',130,2.7,28,0.3,''],['Arroz integral cozido','carboidrato',124,2.6,26,1,''],['Batata-doce cozida','carboidrato',86,1.6,20,0.1,''],['Batata inglesa cozida','carboidrato',87,1.9,20,0.1,''],['Aveia','carboidrato',389,17,66,7,'gluten'],['Pão integral','carboidrato',247,13,41,4,'gluten'],['Macarrão cozido','carboidrato',158,6,31,0.9,'gluten'],['Mandioca cozida','carboidrato',160,1.4,38,0.3,''],['Feijão carioca cozido','carboidrato',76,4.8,14,0.5,''],['Tapioca (goma)','carboidrato',240,0.2,60,0,''],
+['Banana','fruta',89,1.1,23,0.3,''],['Maçã','fruta',52,0.3,14,0.2,''],['Laranja','fruta',47,0.9,12,0.1,''],['Mamão','fruta',43,0.5,11,0.3,''],['Morango','fruta',32,0.7,8,0.3,''],
+['Brócolis','vegetal',34,2.8,7,0.4,''],['Cenoura','vegetal',41,0.9,10,0.2,''],['Abobrinha','vegetal',17,1.2,3,0.3,''],['Alface e tomate','vegetal',15,1,3,0.2,''],['Couve refogada','vegetal',49,3,9,0.6,''],
+['Leite integral','laticinio',61,3.2,5,3.3,'lactose'],['Iogurte natural','laticinio',63,3.5,4.7,3.3,'lactose'],['Queijo minas','laticinio',264,17,3,20,'lactose'],['Requeijão light','laticinio',180,9,4,14,'lactose'],
+['Azeite de oliva','gordura',884,0,0,100,''],['Amendoim','gordura',567,26,16,49,'amendoim'],['Castanha-de-caju','gordura',553,18,30,44,''],['Abacate','gordura',160,2,9,15,'']];
+const foodByName=n=>FOODS.find(f=>f[0]===n);
+function allowed(f,restr){const t=f[6].split(' ');for(const r of restr||[]){if(r==='vegana'&&['carne','ovo','lactose','peixe'].some(x=>t.includes(x)))return false;if(r==='vegetariana'&&['carne','peixe'].some(x=>t.includes(x)))return false;if(t.includes(r))return false}return true}
+function ageFrom(y,m,d){const n=new Date(),b=new Date(y,m-1,d);let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),m-1,d))a--;return a}
+function calc(p,goal,delta){const w=+p.weight,h=+p.height,age=p.age??ageFrom(p.year,p.month,p.day);
+ const bmr=10*w+6.25*h-5*age+(p.sex==='masculino'?5:-161); const get=bmr*(+p.activity);
+ const cfg={recomposicao:[-200,2.0],perder:[+(delta||-500),2.2],ganhar:[+(delta||300),1.8],manter:[0,1.6]}[goal||'manter'];
+ const kcal=Math.max(1000,get+cfg[0]),prot=cfg[1]*w,fat=0.8*w,carb=Math.max(0,(kcal-prot*4-fat*9)/4);
+ let bf=null;const neck=+p.neck,waist=+p.waist,hip=+p.hip;
+ if(p.sex==='feminino'&&waist+hip-neck>0)bf=495/(1.29579-0.35004*Math.log10(waist+hip-neck)+0.22100*Math.log10(h))-450;
+ if(p.sex==='masculino'&&waist-neck>0)bf=495/(1.0324-0.19077*Math.log10(waist-neck)+0.15456*Math.log10(h))-450;
+ if(bf!==null&&(bf<2||bf>70))bf=null;
+ return{age,bmr,get,kcal,prot,fat,carb,water:35*w,bf,delta:cfg[0],protPerKg:cfg[1]}}
+async function hash(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('rf3:'+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const icons=()=>{if(window.lucide)lucide.createIcons()};
+const ic=n=>'<i data-lucide="'+n+'"></i>';
+function header(sub){return '<div class="top"><div class="logo">'+ic('activity')+'</div><div><h1>Recomposição Fitness</h1><p>'+esc(sub||'')+'</p></div><span class="ver">v3.0.0</span></div>'}
+function stepsBar(){return '<div class="steps">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=step?'on':'')+'"></i>').join('')+'</div>'}
+function pwField(id,label,ph){return '<label class="lab" for="'+id+'">'+label+'</label><div class="pw"><input id="'+id+'" type="password" autocomplete="new-password" placeholder="'+ph+'"><button type="button" class="eye" aria-label="Mostrar ou ocultar a senha" onclick="togglePw(\''+id+'\',this)">'+ic('eye')+'</button></div>'}
+function togglePw(id,btn){const i=document.getElementById(id);i.type=i.type==='password'?'text':'password';btn.innerHTML=ic(i.type==='password'?'eye':'eye-off');icons();i.focus()}
+function errBox(){return err?'<div class="err">'+esc(err)+'</div>':''}
+function viewOnboarding(){
+ let h=header('Vamos montar seu plano, passo a passo')+stepsBar();
+ if(step===1){h+='<section class="card"><h2>Criar sua conta</h2><p class="mut">Tudo começa em branco: nada vem pré-selecionado. Sua conta e seus dados ficam salvos neste aparelho.</p>'+errBox()
+ +'<label class="lab">Nome</label><input id="f-name" type="text" autocomplete="name" placeholder="Seu nome" value="'+esc(D.name)+'">'
+ +'<label class="lab">E-mail</label><input id="f-email" type="email" autocomplete="email" placeholder="voce@email.com" value="'+esc(D.email)+'">'
+ +pwField('f-pass','Senha','Crie uma senha')+pwField('f-pass2','Confirmar a senha','Digite a senha de novo')
+ +'<p class="small" style="margin:12px 0">O olhinho fica ao lado da senha: toque para mostrar ou ocultar.</p><button class="btn" onclick="next1()">Continuar '+ic('arrow-right')+'</button></section>'}
+ if(step===2){const yrs=[];for(let y=new Date().getFullYear()-10;y>=new Date().getFullYear()-90;y--)yrs.push(y);
+  const wheel=(kind,label,items,sel)=>'<div class="wheelbox"><b>'+label+'</b><div class="wheel" id="w-'+kind+'" onscroll="wheelScroll(this,\''+kind+'\')"><div class="wsp"></div><div class="witem'+(!sel?' sel':'')+'" data-v="">—</div>'+items.map(v=>'<div class="witem'+(String(sel)===String(v.v)?' sel':'')+'" data-v="'+v.v+'" onclick="wheelPick(\''+kind+'\','+v.v+')">'+v.t+'</div>').join('')+'<div class="wsp"></div></div></div>';
+  h+='<section class="card"><h2>Seus dados</h2><p class="mut">Gire os seletores de mês, dia e ano da sua data de nascimento. A idade é calculada automaticamente.</p>'+errBox()
+  +'<div class="wheels">'+wheel('month','Mês',MONTHS.map((m,i)=>({v:i+1,t:m})),D.month)+wheel('day','Dia',Array.from({length:31},(_,i)=>({v:i+1,t:i+1})),D.day)+wheel('year','Ano',yrs.map(y=>({v:y,t:y})),D.year)+'</div>'
+  +'<p class="ok" id="agebox" style="'+(D.month&&D.day&&D.year?'':'display:none')+'">Idade: <b id="ageval">'+(D.month&&D.day&&D.year?ageFrom(+D.year,+D.month,+D.day)+' anos':'')+'</b></p>'
+  +'<label class="lab">Sexo (para as fórmulas)</label>'+[['feminino','Feminino'],['masculino','Masculino']].map(o=>'<label class="opt"><input type="radio" name="sex" value="'+o[0]+'" '+(D.sex===o[0]?'checked':'')+'><span><b>'+o[1]+'</b></span></label>').join('')
+  +'<label class="lab">Nível de atividade</label>'+ACT.map(a=>'<label class="opt"><input type="radio" name="act" value="'+a[0]+'" '+(String(D.activity)===String(a[0])?'checked':'')+'><span><b>'+a[1]+' · fator '+String(a[0]).replace('.',',')+'</b><span>'+a[2]+'</span></span></label>').join('')
+  +'<div class="grid2" style="margin-top:14px"><button class="btn sec" onclick="goStep(1)">Voltar</button><button class="btn" onclick="next2()">Continuar</button></div></section>'}
+ if(step===3){const dots=[['neck','Pescoço',50,17],['waist','Cintura',50,47],['hip','Quadril',50,60]];
+  const how={neck:['Pescoço','Passe a fita logo abaixo do pomo de adão, sem apertar. Anote em centímetros.'],waist:['Cintura','Meça na altura do umbigo, com a barriga relaxada e depois de soltar o ar. Anote em centímetros.'],hip:['Quadril','Meça na parte mais larga do quadril e dos glúteos, com os pés juntos. Anote em centímetros.']};
+  const key=measureFocus;
+  h+='<section class="card"><h2>Suas medidas</h2><p class="mut">Logo no começo, para calcular sua taxa de gordura. Toque nos pontinhos da silhueta e coloque os centímetros de cada medida.</p>'+errBox()
+  +'<div class="grid2"><div><label class="lab">Peso (kg)</label><input id="f-weight" type="number" inputmode="decimal" placeholder="Ex.: 65" value="'+esc(D.weight)+'"></div>'
+  +'<div><label class="lab">Altura (cm)</label><input id="f-height" type="number" inputmode="decimal" placeholder="Ex.: 165" value="'+esc(D.height)+'"><p class="small">Preencha a altura em centímetros. Exemplo: quem tem 1,65 m preenche 165.</p></div></div>'
+  +'<div class="sil" style="margin-top:14px"><div class="silfig"><svg viewBox="0 0 100 220" width="100%" aria-label="Silhueta do corpo"><circle cx="50" cy="18" r="13" fill="#E2E8F0"/><path d="M38 36 Q50 30 62 36 L66 78 Q64 96 60 108 L62 150 L58 205 L50 205 L47 140 L44 205 L36 205 L38 150 L40 108 Q36 96 34 78 Z" fill="#E2E8F0" stroke="#CBD5E1"/></svg>'
+  +dots.map(d=>'<button type="button" class="dot '+(measureFocus===d[0]?'on':'')+(D[d[0]]?' done':'')+'" style="left:'+d[2]+'%;top:'+d[3]+'%" aria-label="Medir '+d[1]+'" onclick="focusMeasure(\''+d[0]+'\')"></button>').join('')+'</div>'
+  +'<div class="grow"><div class="stat hl"><h3>'+ic('ruler')+' Como medir: '+how[key][0]+'</h3><p class="mut" style="margin:0">'+how[key][1]+'</p>'
+  +'<label class="lab">'+how[key][0]+' (cm)</label><input id="f-'+key+'" type="number" inputmode="decimal" placeholder="Ex.: '+(key==='neck'?'34':key==='waist'?'75':'100')+'" value="'+esc(D[key])+'" oninput="D.'+key+'=this.value"></div>'
+  +'<p class="small">Pescoço: '+(D.neck?esc(D.neck)+' cm':'a medir')+' · Cintura: '+(D.waist?esc(D.waist)+' cm':'a medir')+' · Quadril: '+(D.hip?esc(D.hip)+' cm':'a medir')+'</p></div></div>'
+  +'<div class="grid2" style="margin-top:14px"><button class="btn sec" onclick="readMeasures();goStep(2)">Voltar</button><button class="btn" onclick="next3()">Ver meus resultados</button></div></section>'}
+ if(step===4){const c=calc(D,'manter');h+='<section class="card"><h2>Seus resultados</h2><p class="mut">Antes de escolher o objetivo, veja seus números. As calorias e os macros abaixo são os de manutenção; eles se ajustam ao objetivo na próxima tela.</p>'
+  +'<div class="grid2"><div class="stat hl"><div class="v">'+(c.bf===null?'—':r1(c.bf).toString().replace('.',',')+'%')+'</div><div class="k">Taxa de gordura corporal (método US Navy: pescoço, cintura, quadril e altura)</div></div>'
+  +'<div class="stat"><div class="v">'+r0(c.bmr)+' kcal</div><div class="k">Taxa metabólica basal (Mifflin-St Jeor)</div></div>'
+  +'<div class="stat"><div class="v">'+r0(c.get)+' kcal</div><div class="k">Gasto energético total por dia (basal × '+String(D.activity).replace('.',',')+')</div></div>'
+  +'<div class="stat hl"><div class="v">'+r0(c.kcal)+' kcal</div><div class="k">Calorias de manutenção por dia</div></div></div>'
+  +'<h3 style="margin-top:16px">Macros de manutenção</h3><div class="grid3"><div class="stat"><div class="v">'+r0(c.prot)+' g</div><div class="k">Proteína (1,6 g/kg)</div></div><div class="stat"><div class="v">'+r0(c.carb)+' g</div><div class="k">Carboidrato (restante)</div></div><div class="stat"><div class="v">'+r0(c.fat)+' g</div><div class="k">Gordura (0,8 g/kg)</div></div></div>'
+  +'<div class="waterbox" style="margin-top:12px"><div class="waterfill" style="height:55%"></div><b>'+ic('droplets')+' Água: '+r0(c.water)+' ml por dia</b><p class="small" style="margin:4px 0 0">35 ml por quilo de peso corporal.</p></div>'
+  +'<div class="grid2" style="margin-top:14px"><button class="btn sec" onclick="goStep(3)">Voltar</button><button class="btn" onclick="goStep(5)">Escolher meu objetivo</button></div></section>'}
+ if(step===5){const c=D.goal?calc(D,D.goal,D.delta):null;
+  h+='<section class="card"><h2>Seu objetivo</h2><p class="mut">Escolha um dos quatro. Não há meta de peso geral: só quem quer perder ou ganhar escolhe um déficit ou superávit alcançável.</p>'+errBox()
+  +Object.keys(GOALS).map(g=>'<label class="opt"><input type="radio" name="goal" value="'+g+'" '+(D.goal===g?'checked':'')+' onchange="D.goal=this.value;D.delta=\'\';render()"><span><b>'+GOALS[g][0]+'</b><span>'+GOALS[g][1]+' · '+GOALS[g][2]+'</span></span></label>').join('');
+  if(D.goal==='perder')h+='<label class="lab">Déficit alcançável</label>'+[[-300,'Leve','−300 kcal/dia · cerca de 0,3 kg por semana'],[-500,'Recomendado','−500 kcal/dia · cerca de 0,5 kg por semana'],[-700,'Intenso','−700 kcal/dia · cerca de 0,7 kg por semana']].map(o=>'<label class="opt"><input type="radio" name="delta" value="'+o[0]+'" '+(String(D.delta)===String(o[0])?'checked':'')+' onchange="D.delta=this.value;render()"><span><b>'+o[1]+'</b><span>'+o[2]+'</span></span></label>').join('');
+  if(D.goal==='ganhar')h+='<label class="lab">Superávit alcançável</label>'+[[200,'Leve','+200 kcal/dia'],[300,'Recomendado','+300 kcal/dia'],[500,'Intenso','+500 kcal/dia']].map(o=>'<label class="opt"><input type="radio" name="delta" value="'+o[0]+'" '+(String(D.delta)===String(o[0])?'checked':'')+' onchange="D.delta=this.value;render()"><span><b>'+o[1]+'</b><span>'+o[2]+'</span></span></label>').join('');
+  if(c&&(D.goal==='recomposicao'||D.goal==='manter'||D.delta))h+='<div class="ok">Sua meta: <b>'+r0(c.kcal)+' kcal/dia</b> · proteína '+r0(c.prot)+' g · carboidrato '+r0(c.carb)+' g · gordura '+r0(c.fat)+' g · água '+r0(c.water)+' ml.</div>';
+  h+='<button class="btn" style="margin-top:12px" onclick="finishOnboarding(true)">'+ic('utensils')+' Planejar meu cardápio</button>'
+  +'<div class="grid2" style="margin-top:10px"><button class="btn sec" onclick="goStep(4)">Voltar</button><button class="btn sec" onclick="finishOnboarding(false)">Ir para o diário</button></div></section>'}
+ return h}
+function goStep(n){step=n;err='';render();window.scrollTo(0,0)}
+function fail(m){err=m;render()}
+function next1(){D.name=$('#f-name').value.trim();D.email=$('#f-email').value.trim();D.pass=$('#f-pass').value;D.pass2=$('#f-pass2').value;
+ if(!D.name)return fail('Informe seu nome.');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(D.email))return fail('Informe um e-mail válido.');
+ if(D.pass.length<6)return fail('A senha precisa ter pelo menos 6 caracteres.');if(D.pass!==D.pass2)return fail('As senhas não conferem. Digite a mesma senha duas vezes.');goStep(2)}
+let wheelTimers={};
+function wheelScroll(el,kind){clearTimeout(wheelTimers[kind]);wheelTimers[kind]=setTimeout(()=>{const items=[...el.querySelectorAll('.witem')];const i=Math.max(0,Math.min(items.length-1,Math.round(el.scrollTop/40)));items.forEach((x,j)=>x.classList.toggle('sel',j===i));D[kind]=items[i].dataset.v;const ok=D.month&&D.day&&D.year;const box=$('#agebox');if(box){box.style.display=ok?'':'none';if(ok)$('#ageval').textContent=ageFrom(+D.year,+D.month,+D.day)+' anos'}},90)}
+function wheelPick(kind,v){const el=$('#w-'+kind);const items=[...el.querySelectorAll('.witem')];const i=items.findIndex(x=>String(x.dataset.v)===String(v));el.scrollTo({top:i*40,behavior:'smooth'})}
+function next2(){const sex=document.querySelector('input[name=sex]:checked'),act=document.querySelector('input[name=act]:checked');
+ if(!D.month||!D.day||!D.year)return fail('Gire os seletores e escolha mês, dia e ano de nascimento.');
+ const d=new Date(+D.year,+D.month-1,+D.day);if(d.getMonth()!==+D.month-1)return fail('Essa data não existe. Confira o dia e o mês.');
+ if(!sex)return fail('Selecione o sexo para as fórmulas.');if(!act)return fail('Selecione seu nível de atividade.');
+ D.sex=sex.value;D.activity=act.value;goStep(3)}
+function readMeasures(){const w=$('#f-weight'),h=$('#f-height');if(w)D.weight=w.value;if(h)D.height=h.value;const m=$('#f-'+measureFocus);if(m)D[measureFocus]=m.value}
+function focusMeasure(k){readMeasures();measureFocus=k;render()}
+function next3(){readMeasures();const w=+D.weight,h=+D.height;
+ if(!(w>=30&&w<=350))return fail('Informe seu peso em quilos. Exemplo: 65.');
+ if(!(h>=100&&h<=230))return fail('Informe sua altura em centímetros. Exemplo: quem tem 1,65 m preenche 165.');
+ for(const k of['neck','waist','hip'])if(!(+D[k]>=15&&+D[k]<=250))return fail('Toque nos pontinhos da silhueta e preencha pescoço, cintura e quadril em centímetros.');
+ goStep(4)}
+async function finishOnboarding(plan){if(!D.goal)return fail('Escolha um objetivo.');
+ if((D.goal==='perder'||D.goal==='ganhar')&&!D.delta)return fail('Escolha uma opção alcançável de '+(D.goal==='perder'?'déficit':'superávit')+'.');
+ S.user={name:D.name,email:D.email,passHash:await hash(D.pass)};
+ S.profile={sex:D.sex,month:+D.month,day:+D.day,year:+D.year,activity:+D.activity,weight:+D.weight,height:+D.height,neck:+D.neck,waist:+D.waist,hip:+D.hip,goal:D.goal,delta:D.delta?+D.delta:''};
+ S.history=[{date:today(),weight:+D.weight,waist:+D.waist,hip:+D.hip,neck:+D.neck}];
+ S.plan={restrictions:[],have:[],buy:[],menu:[],shopping:{}};S.done=true;save();sessionStorage.setItem('rf_unlocked','1');
+ tab=plan?'cardapio':'diario';err='';render();window.scrollTo(0,0)}
