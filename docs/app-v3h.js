@@ -35,7 +35,7 @@ function calc(p,goal,delta,protChoice){const w=+p.weight,h=+p.height,age=p.age??
  if(bf!==null&&(bf<2||bf>70))bf=null;
  return{age,bmr,get,kcal,prot,fat,carb,water:35*w,bf,delta:cfg[0],protPerKg:cfg[1]}}
 
-setInterval(()=>{const P=[[50,16],[57,22],[50,29],[37,34],[64,34],[65,47],[50,42],[50,50],[62,55],[56,63],[60,81]];document.querySelectorAll('[data-ponto]').forEach(p=>{const i=+p.dataset.ponto,q=P[i];p.style.boxShadow='none';p.textContent=i+1;p.style.color='#fff';p.style.fontSize='9px';p.style.fontWeight='700';p.style.lineHeight='1';p.style.width='17px';p.style.height='17px';if(i===7){p.style.display='none';return}p.style.display='block';if(q){p.style.left=q[0]+'%';p.style.top=q[1]+'%'}})},200);
+setInterval(()=>{const P=[[50,16],[58,23],[50,29],[37,34],[64,34],[65,47],[50,42],[50,50],[62,55],[55,60],[60,81]];document.querySelectorAll('[data-ponto]').forEach(p=>{const i=+p.dataset.ponto,q=P[i];p.style.boxShadow='none';p.textContent=i+1;p.style.color='#fff';p.style.fontSize='9px';p.style.fontWeight='700';p.style.lineHeight='1';p.style.width='17px';p.style.height='17px';if(i===7){p.style.display='none';return}p.style.display='block';if(q){p.style.left=q[0]+'%';p.style.top=q[1]+'%'}})},200);
 
 setInterval(()=>{const P=[[50,15],[58,21],[50,29],[34,35],[66,35],[67,47],[50,43],[50,50],[57,56],[55,67],[55,83]];document.querySelectorAll('[data-ponto]').forEach(p=>{const q=P[+p.dataset.ponto];if(q){p.style.left=q[0]+'%';p.style.top=q[1]+'%'}})},300);
 
