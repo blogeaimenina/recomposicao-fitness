@@ -19,15 +19,51 @@ jobs:
           java-version: '17'
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
-      - name: Publicar APK por cima do mesmo link
+      - name: Conferir tela inicial e icone dentro do APK
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk recomposicao-fitness.apk
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
+          "$AAPT" dump badging recomposicao-fitness.apk | tee badging.txt
+          grep "launchable-activity: name='com.blogeaimenina.recomposicao.MainActivity'" badging.txt
+          grep -E "application-icon(-[0-9]+)?:'res/" badging.txt
+          ! grep "android:icon" badging.txt
+          unzip -p recomposicao-fitness.apk classes.dex | strings | grep -F "Lcom/blogeaimenina/recomposicao/MainActivity;"
+      - name: Ativar KVM para o emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Testar APK abrindo de verdade no emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            adb install -r recomposicao-fitness.apk
+            adb shell am start -W -n com.blogeaimenina.recomposicaofitness/com.blogeaimenina.recomposicao.MainActivity
+            sleep 12
+            adb shell pidof com.blogeaimenina.recomposicaofitness
+            adb shell dumpsys activity activities | grep -m 1 com.blogeaimenina.recomposicao.MainActivity
+            adb exec-out screencap -p > abertura-do-app.png
+            ! adb logcat -d | grep -q "FATAL EXCEPTION"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recomposicao-fitness-apk
+          path: |
+            recomposicao-fitness.apk
+            abertura-do-app.png
+            badging.txt
+      - name: Publicar release v2.0.0 com o arquivo certo
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk recomposicao-fitness.apk
-          gh release upload v1.0.0 recomposicao-fitness.apk --clobber
-          gh release delete-asset v1.0.0 recomposicao-fitness-v1.0.0.apk --yes || true
-          gh release edit v1.0.0 --title 'Recomposição Fitness — APK Android (v2.0.0)' --notes 'Baixe o arquivo recomposicao-fitness.apk abaixo e instale no Android. Versão 2.0.0: novo visual branco/verde, Dieta em abas (Diário/Cardápio/Receitas), treino manhã/tarde, Evolução com gráficos e planilha, Medidas com silhueta, Fotos antes/depois com slider e fantasma, conta local por e-mail (sem nuvem por enquanto) e aviso de atualização dentro do app. Web e APK são o mesmo app: https://blogeaimenina.github.io/recomposicao-fitness/'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: recomposicao-fitness-apk
-          path: recomposicao-fitness.apk
+          NOTAS=$(printf 'Baixe o arquivo recomposicao-fitness.apk aqui:\n\nhttps://github.com/blogeaimenina/recomposicao-fitness/releases/download/v2.0.0/recomposicao-fitness.apk\n\nDepois toque no arquivo baixado para instalar. Se o Android pedir, permita instalar de fontes desconhecidas.\n\nNovidades da v2.0.0: o app abre de verdade (erro no inicio corrigido), icone novo e bonito, dieta, medidas, fotos, receitas e cardapio economico.')
+          if gh release view v2.0.0 >/dev/null 2>&1; then
+            gh release upload v2.0.0 recomposicao-fitness.apk --clobber
+            gh release edit v2.0.0 --title 'Recomposição Fitness — APK Android (v2.0.0)' --notes "$NOTAS" --latest
+          else
+            gh release create v2.0.0 recomposicao-fitness.apk --title 'Recomposição Fitness — APK Android (v2.0.0)' --notes "$NOTAS" --latest
+          fi
