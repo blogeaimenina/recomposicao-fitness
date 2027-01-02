@@ -215,3 +215,14 @@ const outro=mulher?'masculino':'feminino';
 h=h.replace('onclick="trocarSexo(\''+outro+'\')"','disabled aria-disabled="true" title="Sexo escolhido na segunda parte"');
 h=h.replace('cursor:pointer;background:transparent','cursor:not-allowed;opacity:.45;background:transparent');
 return h};
+
+/* Manequim bonitinho anterior, recortado so no sexo escolhido. */
+const _viewBonitoBase=viewOnboarding;
+viewOnboarding=function(){let h=_viewBonitoBase();if(step!==3)return h;const mulher=D.sex!=='masculino';
+const img='<img src="media-generation-manequins-feminino-e-masculino-0-5e0df74d-8058-4b32-8c01-bf7a169189ee.webp" alt="Manequim '+(mulher?'feminino':'masculino')+'" style="display:block;width:380%;max-width:none;height:auto;transform:translate('+(mulher?'-23.8%':'-54.7%')+',-7%)">';
+h=h.replace(/<svg viewBox="0 0 200 520"[\s\S]*?<\/svg>/,img);
+const x='58%';
+h=h.split('left:58%;top:16%').join('left:'+x+';top:29%');
+h=h.split('left:58%;top:38%').join('left:'+x+';top:47%');
+h=h.split('left:58%;top:45%').join('left:'+x+';top:54%');
+return h};
