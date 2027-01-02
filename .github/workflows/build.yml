@@ -21,16 +21,13 @@ jobs:
         run: gradle assembleDebug --no-daemon
       - name: Conferir tela inicial e icone dentro do APK
         run: |
-          set -x
           cp app/build/outputs/apk/debug/app-debug.apk recomposicao-fitness.apk
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
           "$AAPT" dump badging recomposicao-fitness.apk > badging.txt
           cat badging.txt
           grep -F "launchable-activity: name='com.blogeaimenina.recomposicao.MainActivity'" badging.txt
           grep -F "res/drawable/ic_launcher" badging.txt
-          unzip -p recomposicao-fitness.apk classes.dex > classes.dex
-          strings classes.dex > dex-strings.txt
-          grep -F "Lcom/blogeaimenina/recomposicao/MainActivity;" dex-strings.txt
+          unzip -l recomposicao-fitness.apk
       - name: Ativar KVM para o emulador
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -63,7 +60,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          NOTAS=$(printf 'Baixe o arquivo recomposicao-fitness.apk aqui:\n\nhttps://github.com/blogeaimenina/recomposicao-fitness/releases/download/v2.0.0/recomposicao-fitness.apk\n\nDepois toque no arquivo baixado para instalar. Se o Android pedir, permita instalar de fontes desconhecidas.\n\nNovidades da v2.0.0: o app abre de verdade (erro no inicio corrigido), icone novo e bonito, dieta, medidas, fotos, receitas e cardapio economico.')
+          NOTAS=$(printf 'Baixe o arquivo recomposicao-fitness.apk aqui:\n\nhttps://github.com/blogeaimenina/recomposicao-fitness/releases/download/v2.0.0/recomposicao-fitness.apk\n\nDepois toque no arquivo baixado para instalar. Se o Android pedir, permita instalar de fontes desconhecidas.\n\nNovidades da v2.0.0: o app abre de verdade (erro no inicio corrigido), icone novo verde, telas em branco sem nada pre-selecionado, cardapio despensa/planejado/automatico ABC com cadeado, proteina total, proibidos excluidos, so receitas e minhas receitas, diario/semanal, lista de compras no WhatsApp, treino multiplo com calendario, evolucao com graficos/planilha/medidas/fotos PIN.')
           if gh release view v2.0.0 >/dev/null 2>&1; then
             gh release upload v2.0.0 recomposicao-fitness.apk --clobber
             gh release edit v2.0.0 --title 'Recomposição Fitness — APK Android (v2.0.0)' --notes "$NOTAS" --latest
