@@ -148,3 +148,8 @@ try{S.photosFx=JSON.parse(localStorage.getItem('rfPhotosFx')||'[]');S.pinFx=loca
 var _setPin=fxSetPin;fxSetPin=function(){_setPin();try{localStorage.setItem('rfPinFx',S.pinFx||'')}catch(e){}};
 var _photo=fxPhoto;fxPhoto=function(i,p){_photo(i,p);setTimeout(function(){try{localStorage.setItem('rfPhotosFx',JSON.stringify(S.photosFx||[]))}catch(e){}},600)};
 var _delPhoto=fxDelPhoto;fxDelPhoto=function(i){_delPhoto(i);try{localStorage.setItem('rfPhotosFx',JSON.stringify(S.photosFx||[]))}catch(e){}};
+
+/* Silhueta ORIGINAL do Gemini (nao redesenhar): docs/silhueta-gemini.png */
+var _silFx=fxSilhouette;
+fxSilhouette=function(){return '<img class="fx-sil-img" src="silhueta-gemini.png" alt="Modelos de Medidas Corporais - Feminino e Masculino" onerror="this.outerHTML=window._silFallback()">'};
+window._silFallback=function(){return _silFx()};
