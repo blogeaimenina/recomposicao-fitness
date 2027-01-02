@@ -239,6 +239,6 @@ return h};
 const _viewZoomBase=viewOnboarding;
 viewOnboarding=function(){let h=_viewZoomBase();if(step!==3)return h;const mulher=D.sex!=='masculino';
 h=h.replace(/width:380%;max-width:none;height:auto;transform:translate\([^)]*\)/,'width:260%;max-width:none;height:auto;transform:translate('+(mulher?'-17.7%':'-48.5%')+',-4%)');
-h=h.replace('height:21%','height:17%');h=h.replace('top:21%;width:36%;height:52%','top:17%;width:34%;height:52%');h=h.replace('top:21%;width:18%;height:52%','top:14%;width:10%;height:52%');
+h=h.replace('height:21%','height:17%');h=h.replace('top:21%;width:36%;height:52%','top:17%;width:38%;height:52%');h=h.replace('top:21%;width:18%;height:52%','top:14%;width:10%;height:52%');
 h=h.split('top:38%').join('top:28%');h=h.split('top:63%').join('top:45%');h=h.split('top:70%').join('top:51%');
 return h};
