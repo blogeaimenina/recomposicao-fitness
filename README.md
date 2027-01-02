@@ -6,7 +6,7 @@ App **gratuito** de recomposição corporal, branco/verde, com as abas do PDF:
 
 ## 📱 Usar agora
 
-- **Android APK v2.0.0 (baixe este arquivo):** https://github.com/blogeaimenina/recomposicao-fitness/releases/download/v2.0.0/recomposicao-fitness.apk
+- **Android APK v2.1.0 (baixe este arquivo):** https://github.com/blogeaimenina/recomposicao-fitness/releases/download/v2.1.0/recomposicao-fitness-v2.1.0.apk
 - **Web (mesmo app):** https://blogeaimenina.github.io/recomposicao-fitness/
 
 ## ✨ O que tem
