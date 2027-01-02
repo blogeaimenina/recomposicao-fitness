@@ -34,6 +34,9 @@ function calc(p,goal,delta,protChoice){const w=+p.weight,h=+p.height,age=p.age??
  if(p.sex==='masculino'&&waist-neck>0)bf=495/(1.0324-0.19077*Math.log10(waist-neck)+0.15456*Math.log10(h))-450;
  if(bf!==null&&(bf<2||bf>70))bf=null;
  return{age,bmr,get,kcal,prot,fat,carb,water:35*w,bf,delta:cfg[0],protPerKg:cfg[1]}}
+
+/* Cobertura inferior feminino: esconde texto da imagem */
+setInterval(()=>{document.querySelectorAll('img[alt^="Manequim feminino"]').forEach(im=>{const p=im.parentElement;if(p&&!p.querySelector('[data-bottomcover]')){const d=document.createElement('div');d.dataset.bottomcover='1';d.style.cssText='position:absolute;left:0;top:88%;width:100%;height:12%;background:#F8FAFC;z-index:1';p.appendChild(d)}})},400);
 async function hash(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('rf3:'+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const icons=()=>{if(window.lucide)lucide.createIcons()};
 const ic=n=>'<i data-lucide="'+n+'"></i>';
