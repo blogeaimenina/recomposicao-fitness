@@ -65,7 +65,7 @@ function genMenu(mode,keep){const p=S.profile,c=calc(p,p.goal,p.delta);
  if(!byCat('proteina').length&&!byCat('laticinio').length)return fail('Marque pelo menos um alimento de proteína (frango, ovo, atum, soja...) em "tenho" ou "posso comprar".');
  if(!byCat('carboidrato').length)return fail('Marque pelo menos um carboidrato (arroz, aveia, batata...) em "tenho" ou "posso comprar".');
  const pick=(cats,seed)=>{let opts=cats.flatMap(byCat);if(!opts.length)opts=pool;return opts[(seed+menuSeed)%opts.length]};
- const portion=(f,kcal)=>{const g=Math.max(20,Math.min(400,Math.round(kcal/f[2]*100/5)*5));return{name:f[0],grams:g,kcal:f[2]*g/100,prot:f[3]*g/100,carb:f[4]*g/100,fat:f[5]*g/100}};
+ const portion=(f,kcal)=>{const cap=f[1]==='vegetal'?180:f[1]==='fruta'?150:400,g=Math.max(20,Math.min(cap,Math.round(kcal/f[2]*100/5)*5));return{name:f[0],grams:g,kcal:f[2]*g/100,prot:f[3]*g/100,carb:f[4]*g/100,fat:f[5]*g/100}};
  S.plan.menu=MEALS.map((m,i)=>{const target=c.kcal*m[2];let items;
   if(m[0]==='cafe')items=[portion(pick(['laticinio','proteina'],i),target*0.35),portion(pick(['carboidrato'],i+1),target*0.45),portion(pick(['fruta','gordura'],i+2),target*0.20)];
   else if(m[0]==='lanche')items=[portion(pick(['proteina','laticinio'],i+3),target*0.55),portion(pick(['fruta','carboidrato'],i+4),target*0.45)];
