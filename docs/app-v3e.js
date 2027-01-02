@@ -269,3 +269,6 @@ h=h.replace(/width:380%;max-width:none;height:auto;transform:translate\([^)]*\)/
 h=h.replace('height:21%','height:17%');h=h.replace('top:21%;width:36%;height:52%','top:17%;width:38%;height:52%');h=h.replace('top:21%;width:18%;height:52%','top:14%;width:'+(mulher?18:10)+'%;height:52%');
 h=h.split('top:38%').join('top:28%');h=h.split('top:63%').join('top:45%');h=h.split('top:70%').join('top:51%');
 return h};
+
+setInterval(()=>{document.querySelectorAll('[data-ponto]').forEach(p=>{p.style.boxShadow='none';if(p.dataset.ponto==='8')p.style.display='none'})},300);
+
