@@ -168,3 +168,18 @@ fxSaveMeasure=function(){var v=parseFloat(String(gx('fx_m_antebraco')).replace('
 
 /* Cardapio: gerar e persistir antes de renderizar */
 fxGenMenu=function(){try{fxApplyCalc();var p=S.profile;var seed=1;try{seed=(+localStorage.getItem('rfMenuSeed')||0)+1;localStorage.setItem('rfMenuSeed',seed)}catch(e){}var meals=FXMENU.map(function(spec,mi){var alvoK=p.kcal*spec[2],alvoP=p.p*spec[2];var combo=spec[3][(seed+mi)%spec[3].length];var pf=fxFindFood(combo[0])||FOODS[0],cf=fxFindFood(combo[1])||FOODS[7]||FOODS[0];var qp=pf.p?Math.max(.5,Math.min(3,alvoP/pf.p)):1;var qc=cf.kcal?Math.max(.3,Math.min(3.5,(alvoK-pf.kcal*qp)/cf.kcal)):1;var items=[fxPortion(pf,qp),fxPortion(cf,qc)];if(mi===1||mi===3){var veg=fxFindFood(mi===1?'brócolis':'alface');if(veg)items.push(fxPortion(veg,1))}var tot=items.reduce(function(s,i){s.kcal+=i.kcal;s.p+=i.p;s.c+=i.c;s.f+=i.f;return s},{kcal:0,p:0,c:0,f:0});return{id:spec[0],label:spec[1],share:spec[2],alvo:Math.round(alvoK),items:items,total:tot}});var menu={date:fxDateKey(new Date()),meals:meals};S.menuFx=menu;try{localStorage.setItem('rfMenuFx',JSON.stringify(menu))}catch(e){}render();toast('Cardápio gerado nas proporções 25/35/15/25')}catch(e){toast('Erro ao gerar: '+(e&&e.message?e.message:e))}};
+
+/* Base de alimentos: kcal/P/C/G/fibra por porcao base (100g ou unidade) */
+var FXFIBER=[['aveia',10],['feijão',8],['lentilha',8],['grão',7],['arroz integral',3],['pão integral',6],['banana',3],['maçã',2],['laranja',2],['mamão',2],['brócolis',3],['cenoura',3],['alface',1],['tomate',1],['batata-doce',3],['batata',2],['mandioca',2],['milho',2],['ervilha',5],['amendoim',8],['castanha',3],['chia',34],['linhaça',27],['tapioca',0],['arroz',1],['macarrão',2],['pão',2]];
+function fxFiberOf(fd){if(fd.fiber!=null)return fd.fiber;var n=fxNorm(fd.name);for(var i=0;i<FXFIBER.length;i++){if(n.indexOf(fxNorm(FXFIBER[i][0]))>=0)return FXFIBER[i][1]}return 0}
+if(typeof FOODS!=='undefined')FOODS.forEach(function(fd){fd.fiber=fxFiberOf(fd)});
+var _portion=fxPortion;
+fxPortion=function(fd,q){var it=_portion(fd,q);it.fiber=Math.round(fxFiberOf(fd)*q);return it};
+var _addFood=fxAddFood;
+fxAddFood=function(meal,i){var fd=FOODS[i],q=Math.max(.5,+gx('fx_qty')||1);fxPushFood(meal,{name:fd.name+(q!==1?' x'+q:''),kcal:Math.round(fd.kcal*q),p:Math.round(fd.p*q),c:Math.round(fd.c*q),f:Math.round(fd.f*q),fiber:Math.round(fxFiberOf(fd)*q)})};
+var _shopItems=fxShopItems;
+fxShopItems=function(){try{return _shopItems()}catch(e){return[]}};
+var _shopText=fxShopText;
+fxShopText=function(){try{return _shopText()}catch(e){return 'Lista de compras da semana'}};
+var _cardFx3=cardapioView;
+cardapioView=function(){try{if(!S.menuFx){var m=JSON.parse(localStorage.getItem('rfMenuFx')||'null');if(m&&m.meals)S.menuFx=m}}catch(e){}try{return _cardFx3()}catch(e){var keep=S.menuFx;try{delete S.menuFx;var h=_cardFx3();S.menuFx=keep;return h+'<section class="card"><p>Cardápio gerado: '+(keep?keep.meals.map(function(m){return m.label+' '+m.total.kcal+' kcal'}).join(' · '):'')+'</p></section>'}catch(e2){return '<h1>Cardápio</h1><section class="card"><button class="btn" onclick="fxGenMenu()">Gerar cardápio do dia</button></section>'}}};
