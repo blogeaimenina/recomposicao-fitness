@@ -234,3 +234,11 @@ const patches='<div style="position:absolute;left:0;top:0;width:100%;height:21%;
 h=h.replace(/(<img src="media-generation-manequins[^"]*"[^>]*>)/,'$1'+patches);
 h=h.split('top:29%').join('top:38%');h=h.split('top:47%').join('top:63%');h=h.split('top:54%').join('top:70%');
 return h};
+
+/* Zoom menor: manequim inteiro, nomes cobertos. */
+const _viewZoomBase=viewOnboarding;
+viewOnboarding=function(){let h=_viewZoomBase();if(step!==3)return h;const mulher=D.sex!=='masculino';
+h=h.replace(/width:380%;max-width:none;height:auto;transform:translate\([^)]*\)/,'width:260%;max-width:none;height:auto;transform:translate('+(mulher?'-17.7%':'-48.5%')+',-4%)');
+h=h.replace('height:21%','height:14%');h=h.replace('top:21%;width:36%;height:52%','top:14%;width:24%;height:52%');h=h.replace('top:21%;width:18%;height:52%','top:14%;width:10%;height:52%');
+h=h.split('top:38%').join('top:31%');h=h.split('top:63%').join('top:49%');h=h.split('top:70%').join('top:55%');
+return h};
