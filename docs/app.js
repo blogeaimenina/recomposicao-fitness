@@ -246,3 +246,80 @@ const _evoViewFinal=evoView;evoView=function(){return _evoViewFinal().split('(ab
   const origRender=render;
   render=function(){origRender();['pfBudget','pfMeasureFreq'].forEach(id=>{const el=$(id);if(!el)return;if(!el.querySelector('option[value=""]')){const o=document.createElement('option');o.value='';o.textContent='— em branco, você escolhe —';el.prepend(o);}if((id==='pfBudget'&&!S.profile.budget)||(id==='pfMeasureFreq'&&!S.profile.measureFreq))el.value='';});};
 })();
+
+/* Especificacao 2: treino calendario multiplo, minhas receitas,
+   evolucao planilha, perfil metas/lembretes/seguranca/exportar/excluir */
+(function(){
+  S.myRecipes=S.myRecipes||[];S.reminders=S.reminders||{};
+  function syncMyRecipes(){S.myRecipes.forEach(r=>{if(!RECIPES.some(x=>x.id===r.id))RECIPES.push({id:r.id,t:r.t,e:'👩‍🍳',time:r.time||'',kcal:r.kcal,p:r.p,tags:[r.meal,'minha'],ing:r.ing||[],steps:r.steps||''});});}
+  syncMyRecipes();
+  window.addMyRecipe=function(){
+    const t=val('myRecipeName'),meal=$('myRecipeMeal')?.value;
+    if(!t||!meal)return toast('Escreva o nome e escolha a refeição da sua receita.');
+    const r={id:'my'+uid(),t,meal,kcal:num('myRecipeKcal'),p:num('myRecipeP'),time:val('myRecipeTime'),ing:val('myRecipeIng').split(/[,\n]/).map(x=>x.trim()).filter(Boolean),steps:val('myRecipeSteps')};
+    S.myRecipes.push(r);syncMyRecipes();save();render();toast('Sua receita foi salva e já entra no cardápio (só receitas também).');
+  };
+  window.delMyRecipe=function(id){S.myRecipes=S.myRecipes.filter(r=>r.id!==id);save();render();toast('Receita excluída.');};
+  function myRecipesCard(){
+    const list=S.myRecipes.map(r=>'<div class="row"><span>👩‍🍳 <b>'+esc(r.t)+'</b> <span class="small">'+r.kcal+' kcal · '+r.p+'g proteína</span></span><button class="chip" onclick="delMyRecipe(\''+r.id+'\')">Excluir</button></div>').join('');
+    return '<div class="card"><h3>👩‍🍳 Minhas receitas</h3>'+(list||'<p class="small">Nenhuma ainda — em branco, você cria as suas.</p>')
+      +'<label>Nome da receita</label><input id="myRecipeName" placeholder="Exemplo só: escreva a sua">'
+      +'<label>Refeição</label><select id="myRecipeMeal"><option value="">— escolha —</option>'+MEALS.map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join('')+'</select>'
+      +'<label>kcal</label><input id="myRecipeKcal" type="number" inputmode="numeric">'
+      +'<label>Proteína (g)</label><input id="myRecipeP" type="number" inputmode="numeric">'
+      +'<label>Tempo</label><input id="myRecipeTime" placeholder="Ex.: 20 min">'
+      +'<label>Ingredientes (separados por vírgula)</label><textarea id="myRecipeIng"></textarea>'
+      +'<label>Modo de preparo</label><textarea id="myRecipeSteps"></textarea>'
+      +'<button class="btn" onclick="addMyRecipe()">Salvar minha receita</button></div>';
+  }
+  const origRecipesView=typeof recipesView==='function'?recipesView:null;
+  if(origRecipesView)recipesView=function(){return myRecipesCard()+origRecipesView();};
+  const origMenuView2=menuView;
+  menuView=function(){return origMenuView2()+myRecipesCard();};
+  /* Treino: calendario do mes, varios treinos por dia */
+  const origTrainView=trainView;
+  trainView=function(){
+    const now=new Date(),y=now.getFullYear(),mo=now.getMonth();
+    const first=new Date(y,mo,1),days=new Date(y,mo+1,0).getDate();
+    const byDay={};(S.activities||[]).forEach(a=>{const d=a.date||a.day||'';if(d)byDay[d]=(byDay[d]||0)+1;});
+    let cells='';for(let i=0;i<first.getDay();i++)cells+='<div style="background:transparent"></div>';
+    for(let d=1;d<=days;d++){const key=y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');const n=byDay[key]||0;cells+='<div class="'+(n?'done':'')+(key===today()?' today':'')+'" title="'+key+'">'+d+(n>1?' ×'+n:'')+'</div>';}
+    const monthName=now.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+    return '<div class="card"><h3>🗓️ Calendário de treino — '+monthName+'</h3><div class="cal">'+cells+'</div><p class="small">Verde = dia com treino. Pode registrar vários treinos no mesmo dia.</p></div>'+origTrainView();
+  };
+  /* Evolucao: planilha CSV (graficos/medidas/fotos PIN ja na tela) */
+  window.exportCSV=function(){
+    const rows=[['data','peso','cintura','quadril','peito','braco','coxa']];
+    (S.measures||[]).forEach(m=>rows.push([m.date||'',m.weight||'',m.waist||'',m.hip||'',m.chest||'',m.arm||'',m.thigh||'']));
+    rows.push([]);rows.push(['data','kcal','proteina','agua_ml']);
+    Object.keys(S.days||{}).sort().forEach(d=>{const t=totals(d);rows.push([d,t.kcal,t.p,(S.days[d].water||0)]);});
+    download('evolucao-planilha.csv',rows.map(r=>r.join(';')).join('\n'),'text/csv');
+  };
+  function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+  window.exportData=function(){download('recomposicao-fitness-backup.json',JSON.stringify(S,null,2),'application/json');toast('Backup exportado.');};
+  window.deleteAllData=function(){if(!confirm('Excluir TODOS os seus dados deste aparelho?'))return;if(!confirm('Tem certeza? Não dá para desfazer.'))return;localStorage.removeItem('rf2');location.reload();};
+  window.saveReminders=function(){
+    S.reminders={agua:val('remAgua'),refeicao:val('remRefeicao'),treino:val('remTreino'),medidas:val('remMedidas')};save();
+    if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
+    toast('Lembretes salvos nos horários que você escolheu.');
+  };
+  const origProgressView=progressView;
+  progressView=function(){return origProgressView()+'<div class="card"><h3>📊 Planilha</h3><p class="small">Gráficos, medidas e fotos com PIN ficam nesta aba. Exporte a planilha quando quiser.</p><button class="btn ghost" onclick="exportCSV()">Exportar planilha (CSV)</button></div>';};
+  /* Perfil: metas (na tela), lembretes, seguranca, exportar, excluir */
+  const origProfileView=profileView;
+  profileView=function(){
+    const r=S.reminders||{};
+    const extra='<div class="card"><h3>⏰ Lembretes</h3><p class="small">Em branco até você escolher os horários.</p>'
+      +'<label>Água</label><input id="remAgua" type="time" value="'+(r.agua||'')+'">'
+      +'<label>Refeição</label><input id="remRefeicao" type="time" value="'+(r.refeicao||'')+'">'
+      +'<label>Treino</label><input id="remTreino" type="time" value="'+(r.treino||'')+'">'
+      +'<label>Medidas</label><input id="remMedidas" type="time" value="'+(r.medidas||'')+'">'
+      +'<button class="btn" onclick="saveReminders()">Salvar lembretes</button></div>'
+      +'<div class="card"><h3>🔒 Segurança e dados</h3>'
+      +'<p class="small">Fotos de evolução protegidas por PIN na aba Evolução.</p>'
+      +'<button class="btn ghost" onclick="exportData()">Exportar meus dados (backup)</button>'
+      +'<button class="btn ghost" onclick="exportCSV()">Exportar planilha (CSV)</button>'
+      +'<button class="btn danger" onclick="deleteAllData()">Excluir todos os meus dados</button></div>';
+    return origProfileView()+extra;
+  };
+})();
