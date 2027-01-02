@@ -3,21 +3,15 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Fundo rosa arredondado -->
-    <path
-        android:fillColor="#FF4D7D"
-        android:pathData="M24,0 H84 A24,24 0 0 1 108,24 V84 A24,24 0 0 1 84,108 H24 A24,24 0 0 1 0,84 V24 A24,24 0 0 1 24,0 Z" />
-    <!-- Circulo claro atras do halter -->
-    <path
-        android:fillColor="#FF7AA2"
-        android:pathData="M54,18 a36,36 0 1 0 0.001,0 Z" />
-    <!-- Sombra do halter -->
+    <!-- Fundo verde #059669 arredondado -->
+    <path android:fillColor="#059669" android:pathData="M24,0 H84 A24,24 0 0 1 108,24 V84 A24,24 0 0 1 84,108 H24 A24,24 0 0 1 0,84 V24 A24,24 0 0 1 24,0 Z" />
+    <path android:fillColor="#10B981" android:pathData="M54,18 a36,36 0 1 0 0.001,0 Z" />
     <group android:translateY="3">
-        <path android:strokeColor="#D6335C" android:strokeWidth="9" android:strokeLineCap="round" android:pathData="M32,54 H76" />
-        <path android:strokeColor="#D6335C" android:strokeWidth="11" android:strokeLineCap="round" android:pathData="M27,39 V69" />
-        <path android:strokeColor="#D6335C" android:strokeWidth="9" android:strokeLineCap="round" android:pathData="M40,45 V63" />
-        <path android:strokeColor="#D6335C" android:strokeWidth="9" android:strokeLineCap="round" android:pathData="M68,45 V63" />
-        <path android:strokeColor="#D6335C" android:strokeWidth="11" android:strokeLineCap="round" android:pathData="M81,39 V69" />
+        <path android:strokeColor="#065F46" android:strokeWidth="9" android:strokeLineCap="round" android:pathData="M32,54 H76" />
+        <path android:strokeColor="#065F46" android:strokeWidth="11" android:strokeLineCap="round" android:pathData="M27,39 V69" />
+        <path android:strokeColor="#065F46" android:strokeWidth="9" android:strokeLineCap="round" android:pathData="M40,45 V63" />
+        <path android:strokeColor="#065F46" android:strokeWidth="9" android:strokeLineCap="round" android:pathData="M68,45 V63" />
+        <path android:strokeColor="#065F46" android:strokeWidth="11" android:strokeLineCap="round" android:pathData="M81,39 V69" />
     </group>
     <!-- Halter branco -->
     <path android:strokeColor="#FFFFFF" android:strokeWidth="9" android:strokeLineCap="round" android:pathData="M32,54 H76" />
@@ -25,11 +19,7 @@
     <path android:strokeColor="#FFFFFF" android:strokeWidth="9" android:strokeLineCap="round" android:pathData="M40,45 V63" />
     <path android:strokeColor="#FFFFFF" android:strokeWidth="9" android:strokeLineCap="round" android:pathData="M68,45 V63" />
     <path android:strokeColor="#FFFFFF" android:strokeWidth="11" android:strokeLineCap="round" android:pathData="M81,39 V69" />
-    <!-- Detalhe verde saude -->
-    <path
-        android:fillColor="#2ECC71"
-        android:pathData="M84,16 a8,8 0 1 0 0.001,0 Z" />
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M84,20.5 C82.8,18.9 80.5,19.3 80.5,21.2 C80.5,23 82.4,24.3 84,25.6 C85.6,24.3 87.5,23 87.5,21.2 C87.5,19.3 85.2,18.9 84,20.5 Z" />
+    <!-- Selo branco com coracao verde -->
+    <path android:fillColor="#FFFFFF" android:pathData="M84,16 a8,8 0 1 0 0.001,0 Z" />
+    <path android:fillColor="#059669" android:pathData="M84,20.5 C82.8,18.9 80.5,19.3 80.5,21.2 C80.5,23 82.4,24.3 84,25.6 C85.6,24.3 87.5,23 87.5,21.2 C87.5,19.3 85.2,18.9 84,20.5 Z" />
 </vector>
